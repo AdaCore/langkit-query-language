@@ -140,6 +140,7 @@ public final class LKQLLanguage extends TruffleLanguage<LKQLContext> {
 
     @Override
     protected void finalizeContext(LKQLContext context) {
+        context.exportTypeLog();
         context.finalizeContext();
     }
 

@@ -13,10 +13,14 @@ import com.adacore.lkql_jit.langkit_translator.passes.Hierarchy;
 import com.adacore.lkql_jit.nodes.LKQLNode;
 import com.adacore.lkql_jit.options.LKQLOptions;
 import com.adacore.lkql_jit.runtime.GlobalScope;
+import com.adacore.lkql_jit.utils.TypesLog;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.TruffleLanguage;
 import com.oracle.truffle.api.TruffleLogger;
 import java.io.File;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.*;
 import java.util.logging.Level;
@@ -43,6 +47,8 @@ public final class LKQLContext {
 
     /** The stack representing the current LKQL importation chain. */
     public final Stack<String> fromStack = new Stack<>();
+
+    public final TypesLog typesLog = new TypesLog(Libadalang.getDescription());
 
     // ----- Ada project attributes -----
 
@@ -446,6 +452,18 @@ public final class LKQLContext {
             );
         } catch (LangkitSupport.ProjectManagerException e) {
             throw LKQLEngineException.create(e);
+        }
+    }
+
+    public void exportTypeLog() {
+        if (getOptions().typesLogFile().isEmpty()) return;
+        final var path = Path.of(options.typesLogFile().get());
+        try {
+            try (final var writer = Files.newBufferedWriter(path)) {
+                typesLog.serialize(writer);
+            }
+        } catch (IOException e) {
+            this.getLogger().log(Level.SEVERE, e.getMessage());
         }
     }
 }

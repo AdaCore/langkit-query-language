@@ -52,6 +52,7 @@ import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodeKindPattern;
 import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodePatternDetail;
 import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodePatternFieldNodeGen;
 import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodePatternPropertyNodeGen;
+import com.adacore.lkql_jit.nodes.utils.TypeObserverNodeGen;
 import com.adacore.lkql_jit.options.LKQLOptions;
 import com.adacore.lkql_jit.utils.functions.SourceSectionUtils;
 import com.adacore.lkql_jit.utils.functions.StringUtils;
@@ -333,7 +334,15 @@ public final class LktPasses {
                 paramTypes[i] = paramType;
                 defaultVals[i] = defaultValue.isNone() ? null : buildExpr(defaultValue);
             }
-            final var body = buildExpr(functionBody);
+
+            var body = buildExpr(functionBody);
+            if (
+                LKQLContext.get(null).getOptions().typesLogFile().isPresent() &&
+                function instanceof Liblktlang.FunDecl funDecl &&
+                funDecl.fReturnType().getText().equals("Any")
+            ) {
+                body = TypeObserverNodeGen.create(loc(funDecl), loc(funDecl.fReturnType()), body);
+            }
 
             final FunExpr res = new FunExpr(
                 loc(functionBody),

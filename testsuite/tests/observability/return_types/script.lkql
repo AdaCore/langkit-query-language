@@ -1,0 +1,89 @@
+# lkql version: 2
+
+from libadalang import *
+import libadalang_rewriting as rw
+
+val root = all_nodes.head
+
+val names = (from all_nodes match Name)
+val subp_body = (from all_nodes match SubpBody).head
+val object_decl = (from all_nodes match ObjectDecl).head
+val call_expr = (from all_nodes match CallExpr).head
+
+
+# Monotypes
+
+fun mkInt() : Any = 1
+val _ = mkInt()
+fun mkBool() : Any = true
+val _ = mkBool()
+fun mkString() : Any = ""
+val _ = mkString()
+
+# Lists
+
+fun mkEmpty() : Any = []
+val _ = mkEmpty()
+fun mkIntList() : Any = [1, 2, 3]
+val _ = mkIntList()
+fun mkIntLists() : Any = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+val _ = mkIntLists()
+fun mkErrorList() : Any = [1, ""]
+val _ = mkErrorList()
+
+# Streams
+
+fun mkEmpty() : Any = nil()
+val _ = mkEmpty()
+fun mkIntStream() : Any = 1 :: 2 :: 3 :: nil()
+val _ = mkIntStream()
+fun mkIntStreams() : Any = (1 :: 2 :: 3 :: nil()).map((i) => i :: i*i :: nil() )
+val _ = mkIntStreams()
+fun mkErrorStream() : Any = 1 :: "" :: nil()
+val _ = mkErrorStream()
+
+# AdaNodes
+
+fun mkCallExpr() : Any = call_expr
+val _ = mkCallExpr()
+fun mkNames() : Any = names
+val _ = mkNames()
+fun mkAdaNodeStream() : Any = root :: names
+val _ = mkAdaNodeStream()
+fun mkNull() : Any = null[AdaNode]
+val _ = mkNull()
+fun mkCallExprNull() : Any = [call_expr, null]
+val _ = mkCallExprNull()
+
+# RewritingNodes
+
+fun mkRewritingIdentifier() : Any = rw.Identifier(_token="Something")
+val _ = mkRewritingIdentifier()
+
+fun mkRewritingNodes() : Any = [rw.Identifier(_token="Something"), call_expr.to_rewriting, null]
+val _ = mkRewritingNodes()
+
+# Rec
+
+fun mkRec() : Any = Rec([1], [""])
+val _ = mkRec()
+fun mkErrorRec() : Any = Rec(1, "")
+val _ = mkErrorRec()
+
+# Pair
+
+fun mkPair() : Any = Pair(1, "")
+val _ = mkPair()
+
+# Struct
+
+struct Bla {}
+fun mkStruct() : Any = Bla()
+val _ = mkStruct()
+fun mkErrorStruct() : Any = [Bla(), 1]
+val _ = mkErrorStruct()
+
+# AnalysisUnit
+
+fun mkAnalysisUnitStream() : Any = units()
+val _ = mkAnalysisUnitStream()
