@@ -5,6 +5,7 @@
 
 package com.adacore.lkql_jit.nodes.expressions;
 
+import com.adacore.liblktlang.Liblktlang.TypeRef;
 import com.adacore.lkql_jit.LKQLLanguage;
 import com.adacore.lkql_jit.langkit_translator.passes.framing_utils.ClosureDescriptor;
 import com.adacore.lkql_jit.nodes.root_nodes.FunctionRootNode;
@@ -41,6 +42,9 @@ public final class FunExpr extends Expr {
     /** Type annotations provided to function parameters. */
     private final String[] parameterTypes;
 
+    /** References to the param declarations, useful for instrumentation. */
+    private final TypeRef[] parameterRefs;
+
     /** Documentation for the function */
     private final String documentation;
 
@@ -61,6 +65,7 @@ public final class FunExpr extends Expr {
         ClosureDescriptor closureDescriptor,
         String[] parameterNames,
         String[] parameterTypes,
+        TypeRef[] parameterRefs,
         Expr[] parameterDefaultValues,
         String documentation,
         Expr body,
@@ -81,9 +86,36 @@ public final class FunExpr extends Expr {
         this.name = name;
         this.parameterNames = parameterNames;
         this.parameterTypes = parameterTypes;
+        this.parameterRefs = parameterRefs;
         this.parameterValues = parameterDefaultValues;
         this.documentation = documentation;
         this.createClosureNode = new CreateClosureNode(closureDescriptor);
+    }
+
+    /* Default arg wrapper */
+    public FunExpr(
+        SourceSection location,
+        FrameDescriptor frameDescriptor,
+        ClosureDescriptor closureDescriptor,
+        String[] parameterNames,
+        String[] parameterTypes,
+        Expr[] parameterDefaultValues,
+        String documentation,
+        Expr body,
+        String name
+    ) {
+        this(
+            location,
+            frameDescriptor,
+            closureDescriptor,
+            parameterNames,
+            parameterTypes,
+            new TypeRef[parameterTypes.length],
+            parameterDefaultValues,
+            documentation,
+            body,
+            name
+        );
     }
 
     // ----- Execution methods -----
@@ -101,6 +133,7 @@ public final class FunExpr extends Expr {
             this.documentation,
             this.parameterNames,
             this.parameterTypes,
+            this.parameterRefs,
             this.parameterValues,
             this.functionRootNode.getBody(),
             new LKQLAnnotation[0]
