@@ -8,16 +8,10 @@ package com.adacore.lkql_jit.driver.patching;
 import com.adacore.lkql_jit.Constants;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticCollector;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Error;
+import com.adacore.lkql_jit.driver.diagnostics.variants.Info;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Warning;
 import de.jcup.sarif_2_1_0.SarifSchema210ImportExportSupport;
-import de.jcup.sarif_2_1_0.model.Artifact;
-import de.jcup.sarif_2_1_0.model.ArtifactLocation;
-import de.jcup.sarif_2_1_0.model.Message;
-import de.jcup.sarif_2_1_0.model.Region;
-import de.jcup.sarif_2_1_0.model.Replacement;
-import de.jcup.sarif_2_1_0.model.Result;
-import de.jcup.sarif_2_1_0.model.Run;
-import de.jcup.sarif_2_1_0.model.SarifSchema210;
+import de.jcup.sarif_2_1_0.model.*;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
@@ -148,10 +142,32 @@ public final class SarifFixLoader {
                     continue;
                 }
 
-                // Nothing else in a result is trustworthy enough to be handled
-                // outside of the guard below: a single unusable result must not
-                // bring the whole command down
+                // Get the identifier of the violated rulel
                 final var ruleId = Optional.ofNullable(result.getRuleId()).orElse(UNKNOWN_RULE);
+
+                // Skip exempted results
+                var suppression = result
+                    .getSuppressions()
+                    .stream()
+                    .filter(s -> s.getStatus() == Suppression.Status.ACCEPTED)
+                    .findFirst();
+                if (suppression.isPresent()) {
+                    diagnostics.add(
+                        new Info(
+                            "Exempted result for rule \"" +
+                                ruleId +
+                                "\" at " +
+                                locationImage(result) +
+                                " (" +
+                                suppression.get().getJustification() +
+                                ')'
+                        )
+                    );
+                    continue;
+                }
+
+                // Nothing else in a result is trustworthy enough to be handled outside the guard
+                // below: a single unusable result must not bring the whole command down.
                 Optional<CandidateFix> loaded;
                 try {
                     loaded = loadResultFix(result, bases, diagnostics);
@@ -165,8 +181,8 @@ public final class SarifFixLoader {
                 }
                 loaded.ifPresent(fixes::add);
 
-                // Record every rule the report mentions, so that the ones
-                // providing no fix at all are known too
+                // Record every rule the report mentions, so that the ones providing no fix at all
+                // are known too.
                 rules.add(ruleId);
             }
         }
