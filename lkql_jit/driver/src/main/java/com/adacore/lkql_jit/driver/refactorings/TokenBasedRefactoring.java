@@ -5,7 +5,7 @@
 
 package com.adacore.lkql_jit.driver.refactorings;
 
-import com.adacore.liblkqllang.Liblkqllang;
+import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticCollector;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -14,7 +14,7 @@ import java.util.List;
 @FunctionalInterface
 public interface TokenBasedRefactoring extends Refactoring {
     @Override
-    default String apply(Liblkqllang.AnalysisUnit unit, DiagnosticCollector diags) {
+    default String apply(LangkitSupport.AnalysisUnit unit, DiagnosticCollector diags) {
         var state = new State(unit);
         apply(state);
         return state.getRewroteUnit();
@@ -24,7 +24,7 @@ public interface TokenBasedRefactoring extends Refactoring {
 
     class State {
 
-        public final Liblkqllang.AnalysisUnit unit;
+        public final LangkitSupport.AnalysisUnit unit;
 
         /** Kind of actions that can be attached to a token. */
         enum ActionKind {
@@ -47,7 +47,7 @@ public interface TokenBasedRefactoring extends Refactoring {
          */
         public final HashMap<String, List<Action>> actions = new HashMap<>();
 
-        public State(Liblkqllang.AnalysisUnit unit) {
+        public State(LangkitSupport.AnalysisUnit unit) {
             this.unit = unit;
         }
 
@@ -58,16 +58,14 @@ public interface TokenBasedRefactoring extends Refactoring {
          *
          * @return The token identifier as a string.
          */
-        private String getTokenId(Liblkqllang.Token token) {
+        private String getTokenId(LangkitSupport.TokenInterface token) {
             return (
-                token.unit.getFileName() +
-                (token.isTrivia() ? "trivia " + token.triviaIndex : token.tokenIndex) +
-                token.kind
+                token.getUnit().getFileName() + token.getSourceLocationRange() + token.getKind()
             );
         }
 
         /** Add an action to the list of actions to apply */
-        private void addAction(Liblkqllang.Token token, Action action) {
+        private void addAction(LangkitSupport.TokenInterface token, Action action) {
             List<Action> actionList;
             var tokenId = getTokenId(token);
             if (actions.containsKey(tokenId)) {
@@ -80,17 +78,21 @@ public interface TokenBasedRefactoring extends Refactoring {
             actionList.add(action);
         }
 
-        public void delete(Liblkqllang.Token token) {
+        public void delete(LangkitSupport.TokenInterface token) {
             addAction(token, new Action(ActionKind.REPLACE, ""));
         }
 
-        public void replace(Liblkqllang.Token token, String text) {
+        public void replace(LangkitSupport.TokenInterface token, String text) {
             addAction(token, new Action(ActionKind.REPLACE, text));
         }
 
-        public void replaceRange(Liblkqllang.Token start, Liblkqllang.Token end, String text) {
+        public void replaceRange(
+            LangkitSupport.TokenInterface start,
+            LangkitSupport.TokenInterface end,
+            String text
+        ) {
             var cur = start;
-            while (cur.tokenIndex != end.tokenIndex) {
+            while (!cur.equals(end)) {
                 delete(cur);
                 cur = cur.next();
             }
@@ -98,11 +100,11 @@ public interface TokenBasedRefactoring extends Refactoring {
             replace(end, text);
         }
 
-        public void append(Liblkqllang.Token token, String text) {
+        public void append(LangkitSupport.TokenInterface token, String text) {
             addAction(token, new Action(ActionKind.APPEND, text));
         }
 
-        public void prepend(Liblkqllang.Token token, String text) {
+        public void prepend(LangkitSupport.TokenInterface token, String text) {
             addAction(token, new Action(ActionKind.PREPEND, text));
         }
 

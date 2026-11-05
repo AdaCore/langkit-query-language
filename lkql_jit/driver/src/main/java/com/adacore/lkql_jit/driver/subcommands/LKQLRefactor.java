@@ -18,6 +18,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.graalvm.options.OptionCategory;
 import org.graalvm.polyglot.Context.Builder;
 import picocli.CommandLine;
@@ -81,11 +82,13 @@ public class LKQLRefactor extends BaseSubcommand {
     public Refactoring getRefactoring(AnalysisUnit unit) {
         return switch (refactoring) {
             case IS_TO_COLON -> (TokenBasedRefactoring) state -> {
-                Refactoring.stream(state.unit.getRoot())
+                state.unit
+                    .getRoot()
+                    .walk()
                     .filter(n -> n instanceof NodePatternDetail)
                     .forEach(det -> {
-                        Refactoring.streamFrom(det.tokenStart())
-                            .filter(t -> t.kind == TokenKind.LKQL_IS)
+                        Stream.iterate(det.tokenStart(), t -> !t.isNone(), t -> t.next())
+                            .filter(t -> t.getKind() == TokenKind.LKQL_IS)
                             .findFirst()
                             .ifPresent(tokIs -> {
                                 // Replace "is" -> ":"
