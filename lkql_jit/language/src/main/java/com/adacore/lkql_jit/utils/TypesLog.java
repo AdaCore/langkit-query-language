@@ -21,6 +21,7 @@ import java.io.Writer;
 import java.math.BigInteger;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Scanner;
 import java.util.regex.Pattern;
 
@@ -50,6 +51,21 @@ public class TypesLog {
         );
         final var type = infer(obj);
         internal.merge(entry, type, TVar::unify);
+    }
+
+    /* Refactor function to get an unmodifiable sorted list of entries in order of appearance. */
+    public List<ObservationLocation> getEntriesForFile(String path) {
+        return internal
+            .keySet()
+            .stream()
+            .filter(e -> e.path.equals(path))
+            .sorted()
+            .toList();
+    }
+
+    /* Refactor function to get the refactored type from an entry. */
+    public String getRewriteType(ObservationLocation e) {
+        return serializeTVar(internal.get(e));
     }
 
     private TVar infer(Object obj) {

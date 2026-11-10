@@ -5,19 +5,29 @@
 
 package com.adacore.lkql_jit.driver.subcommands;
 
-import static com.adacore.liblkqllang.Liblkqllang.*;
-
+import com.adacore.langkit_support.LangkitSupport;
+import com.adacore.libadalang.Libadalang;
+import com.adacore.liblkqllang.Liblkqllang;
+import com.adacore.liblkqllang.Liblkqllang.NodePatternDetail;
+import com.adacore.liblkqllang.Liblkqllang.TokenKind;
+import com.adacore.liblktlang.Liblktlang;
 import com.adacore.lkql_jit.driver.diagnostics.TextReportCreator;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Error;
 import com.adacore.lkql_jit.driver.refactorings.LKQLToLkt;
 import com.adacore.lkql_jit.driver.refactorings.Refactoring;
 import com.adacore.lkql_jit.driver.refactorings.TokenBasedRefactoring;
+import com.adacore.lkql_jit.driver.refactorings.TypesFromLog;
 import com.adacore.lkql_jit.driver.source_support.SourceSection;
+import com.adacore.lkql_jit.utils.TypesLog;
+import java.io.FileReader;
+import java.io.IOException;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
+import java.util.Optional;
 import java.util.stream.Stream;
 import org.graalvm.options.OptionCategory;
 import org.graalvm.polyglot.Context.Builder;
@@ -66,6 +76,7 @@ public class LKQLRefactor extends BaseSubcommand {
     private enum RefactoringKind {
         IS_TO_COLON,
         TO_LKQL_V2,
+        TYPES_FROM_LOG,
     }
 
     @CommandLine.Option(
@@ -75,11 +86,18 @@ public class LKQLRefactor extends BaseSubcommand {
     )
     private RefactoringKind refactoring;
 
+    @CommandLine.Option(
+        names = { "--types-log" },
+        description = "Log file to use for the TYPES_FROM_LOG refactoring.",
+        required = false
+    )
+    private Optional<String> logFile = Optional.empty();
+
     /**
      * Return the refactoring corresponding to enum value passed on command line. This is where
      * concrete refactorings are implemented.
      */
-    public Refactoring getRefactoring(AnalysisUnit unit) {
+    public Refactoring getRefactoring(LangkitSupport.AnalysisUnit unit) {
         return switch (refactoring) {
             case IS_TO_COLON -> (TokenBasedRefactoring) state -> {
                 state.unit
@@ -103,6 +121,21 @@ public class LKQLRefactor extends BaseSubcommand {
                     });
             };
             case TO_LKQL_V2 -> new LKQLToLkt();
+            case TYPES_FROM_LOG -> {
+                var log = new TypesLog(Libadalang.getDescription());
+                try {
+                    log.deserialize(new FileReader(logFile.orElseThrow()));
+                } catch (NoSuchElementException _) {
+                    diagnostics.add(
+                        new Error(
+                            "Cannot read types log: please provide a file with --types-log when using the TYPES_FROM_LOG refactor"
+                        )
+                    );
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+                yield new TypesFromLog(log);
+            }
         };
     }
 
@@ -112,7 +145,10 @@ public class LKQLRefactor extends BaseSubcommand {
      */
     @Override
     public Integer call() {
-        var ctx = AnalysisContext.create();
+        LangkitSupport.AnalysisContextInterface ctx = switch (refactoring) {
+            case IS_TO_COLON, TO_LKQL_V2 -> Liblkqllang.AnalysisContext.create();
+            case TYPES_FROM_LOG -> Liblktlang.AnalysisContext.create();
+        };
         for (var file : files) {
             // Parse LKQL source
             var unit = ctx.getUnitFromFile(file);

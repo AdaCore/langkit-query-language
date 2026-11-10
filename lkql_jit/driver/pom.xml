@@ -72,6 +72,12 @@
 
         <dependency>
             <groupId>com.adacore</groupId>
+            <artifactId>liblktlang</artifactId>
+            <version>${config.liblktlangVersion}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.adacore</groupId>
             <artifactId>libadalang</artifactId>
             <version>${config.libadalangVersion}</version>
         </dependency>
@@ -92,7 +98,6 @@
             <groupId>com.adacore.lkql_jit</groupId>
             <artifactId>language</artifactId>
             <version>0.1.0</version>
-            <scope>runtime</scope>
         </dependency>
 
         <dependency>
