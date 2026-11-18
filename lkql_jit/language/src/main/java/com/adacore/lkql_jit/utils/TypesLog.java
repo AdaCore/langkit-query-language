@@ -16,10 +16,13 @@ import com.adacore.lkql_jit.values.iterators.LKQLStreamIterator;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.source.SourceSection;
 import java.io.IOException;
+import java.io.Reader;
 import java.io.Writer;
 import java.math.BigInteger;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.Scanner;
+import java.util.regex.Pattern;
 
 public class TypesLog {
 
@@ -121,6 +124,50 @@ public class TypesLog {
         };
     }
 
+    private TVar deserializeTVar(String tvar) {
+        if (tvar.equals("Error")) return new Top();
+        if (tvar.equals("Any")) return new Bottom();
+
+        if (tvar.startsWith("Stream[")) return new StreamVar(
+            deserializeTVar(tvar.substring("Stream[".length(), tvar.length() - 1))
+        );
+
+        if (tvar.startsWith("List[")) return new ListVar(
+            deserializeTVar(tvar.substring("List[".length(), tvar.length() - 1))
+        );
+
+        if (tvar.startsWith("Rec[")) {
+            int idx = findNextSplit(tvar, "Rec[".length());
+            var nxt = deserializeTVar(tvar.substring("Rec[".length(), idx));
+            var ret = deserializeTVar(tvar.substring(idx + 1, tvar.length() - 1));
+            return new RecVar(new ListVar(ret), new ListVar(nxt));
+        }
+
+        if (tvar.startsWith("Pair[")) {
+            int idx = findNextSplit(tvar, "Pair[".length());
+            var fst = deserializeTVar(tvar.substring("Pair[".length(), idx));
+            var snd = deserializeTVar(tvar.substring(idx + 1, tvar.length() - 1));
+            return new PairVar(fst, snd);
+        }
+
+        final var node = targetLibrary.nodeMap().get(tvar);
+        if (node != null) return new NodeVar(node.clazz());
+
+        return new MonoVar(tvar);
+    }
+
+    private int findNextSplit(String tvar, int from) {
+        final int n = tvar.length() - 1;
+        int nesting = 0;
+        for (int i = from; i < n; i++) {
+            char c = tvar.charAt(i);
+            if (c == ',' && nesting == 0) return i;
+            else if (c == '[') nesting++;
+            else if (c == ']') nesting--;
+        }
+        return -1;
+    }
+
     /* Serialize the log to the given writer in a human readable format. */
     public void serialize(Writer writer) throws IOException {
         final var entries = internal
@@ -134,6 +181,28 @@ public class TypesLog {
                 .append(' ')
                 .append(serializeTVar(e.getValue()))
                 .append(System.lineSeparator());
+        }
+    }
+
+    /* Deserialize the log from the given reader. */
+    public void deserialize(Reader reader) throws IOException {
+        final var pattern = Pattern.compile("(.*):(\\d+):(\\d+):(\\d+):(\\d+) (.*)");
+        try (var sc = new Scanner(reader)) {
+            sc
+                .findAll(pattern)
+                .forEach(res -> {
+                    String path = res.group(1);
+                    int lineStart = Integer.parseInt(res.group(2));
+                    int colStart = Integer.parseInt(res.group(3));
+                    int lineEnd = Integer.parseInt(res.group(4));
+                    int colEnd = Integer.parseInt(res.group(5));
+                    String type = res.group(6);
+
+                    var entry = new ObservationLocation(path, lineStart, colStart, lineEnd, colEnd);
+                    var tvar = deserializeTVar(type);
+
+                    internal.merge(entry, tvar, TVar::unify);
+                });
         }
     }
 

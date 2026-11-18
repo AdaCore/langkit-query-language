@@ -459,6 +459,9 @@ public final class LKQLContext {
         if (getOptions().typesLogFile().isEmpty()) return;
         final var path = Path.of(options.typesLogFile().get());
         try {
+            if (Files.exists(path)) try (final var reader = Files.newBufferedReader(path)) {
+                typesLog.deserialize(reader);
+            }
             try (final var writer = Files.newBufferedWriter(path)) {
                 typesLog.serialize(writer);
             }
