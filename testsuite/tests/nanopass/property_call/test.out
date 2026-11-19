@@ -257,8 +257,8 @@ CompilationUnit main.adb:1:1-18:10>
 |  |  |  |  |  |  |  |  |  |  |  Id "Input" main.adb:9:16-9:21>: Input
 |  |  |  |  |  |  |  |  |  |  |f_attribute:
 |  |  |  |  |  |  |  |  |  |  |  Id "Range" main.adb:9:22-9:27>: Range
-|  |  |  |  |  |  |  |  |  |  |f_args:
-|  |  |  |  |  |  |  |  |  |  |  AssocList main.adb:9:27-9:27>
+|  |  |  |  |  |  |  |  |  |  |f_arg:
+|  |  |  |  |  |  |  |  |  |  |  one
 |  |  |  |  |  |  |  |  |  |f_iter_filter:
 |  |  |  |  |  |  |  |  |  |  one
 |  |  |  |  |  |  |  |  |f_stmts:
@@ -285,8 +285,8 @@ CompilationUnit main.adb:1:1-18:10>
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Id "Input" main.adb:10:18-10:23>: Input
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_attribute:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Id "First" main.adb:10:24-10:29>: First
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_args:
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AssocList main.adb:10:29-10:29>
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_arg:
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  one
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_op:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  OpPlus main.adb:10:30-10:31>
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_right:
@@ -295,8 +295,8 @@ CompilationUnit main.adb:1:1-18:10>
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Id "Input" main.adb:10:32-10:37>: Input
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_attribute:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Id "Last" main.adb:10:38-10:42>: Last
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_args:
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AssocList main.adb:10:42-10:42>
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_arg:
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  one
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_op:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  OpMinus main.adb:10:43-10:44>
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_right:
@@ -587,24 +587,24 @@ CompilationUnit
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  OpPlus
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_left:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AttributeRef
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_args:
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AssocList
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_attribute:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |value=First
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_prefix:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |value=Input
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_arg:
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AdaNode
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_right:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AttributeRef
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_args:
-|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AssocList
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_attribute:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |value=Last
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_prefix:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |value=Input
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_arg:
+|  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  AdaNode
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |f_right:
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |  |  |  |  |value=I
@@ -630,14 +630,14 @@ CompilationUnit
 |  |  |  |  |  |  |  |  |  ForLoopSpec
 |  |  |  |  |  |  |  |  |  |f_iter_expr:
 |  |  |  |  |  |  |  |  |  |  AttributeRef
-|  |  |  |  |  |  |  |  |  |  |f_args:
-|  |  |  |  |  |  |  |  |  |  |  AssocList
 |  |  |  |  |  |  |  |  |  |  |f_attribute:
 |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |value=Range
 |  |  |  |  |  |  |  |  |  |  |f_prefix:
 |  |  |  |  |  |  |  |  |  |  |  Identifier
 |  |  |  |  |  |  |  |  |  |  |  |value=Input
+|  |  |  |  |  |  |  |  |  |  |f_arg:
+|  |  |  |  |  |  |  |  |  |  |  AdaNode
 |  |  |  |  |  |  |  |  |  |f_iter_filter:
 |  |  |  |  |  |  |  |  |  |  AdaNode
 |  |  |  |  |  |  |  |  |  |f_loop_type:
