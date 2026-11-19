@@ -48,7 +48,7 @@ public final class CheckerRun {
     private final List<LangkitSupport.AnalysisUnit> units;
 
     /** Frontend traversal supplying the nodes and context to check. */
-    private final CheckerTraversal traversal;
+    private final CheckerTraversal<?> traversal;
 
     /** Whether and how to apply auto-fixing function of executed rules. */
     private final AutoFixMode autoFixMode;
@@ -67,7 +67,7 @@ public final class CheckerRun {
         Context executionContext,
         LangkitSupport.AnalysisContextInterface analysisContext,
         List<LangkitSupport.AnalysisUnit> units,
-        CheckerTraversal traversal,
+        CheckerTraversal<?> traversal,
         AutoFixMode autoFixMode,
         boolean skipPartialFormatting,
         Optional<DiagnosticContextProvider> diagnosticContextProvider
@@ -153,9 +153,7 @@ public final class CheckerRun {
         DiagnosticCollector diagnostics
     ) {
         for (var instance : ruleInstances) {
-            if (
-                !step.inInstantiation() || instance.instantiatedRule.followGenericInstantiations()
-            ) {
+            if (step.appliesTo(instance.instantiatedRule)) {
                 try {
                     // Create arguments to pass to the rule's function
                     var arguments = instance.checkerArguments;
@@ -194,7 +192,7 @@ public final class CheckerRun {
                                     default -> step.node();
                                 }
                             ),
-                            step.inInstantiation() ? contextFor(step.node()) : Optional.empty()
+                            diagnosticContextProvider.flatMap(provider -> provider.contextFor(step))
                         );
 
                         // If required, call the auto fixing function

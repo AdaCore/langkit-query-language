@@ -16,7 +16,26 @@ import java.util.Iterator;
 import java.util.List;
 
 /** Ada traversal of instantiated trees and separate bodies, with SPARK classification. */
-public final class AdaCheckerTraversal implements CheckerTraversal {
+public final class AdaCheckerTraversal
+    implements CheckerTraversal<AdaCheckerTraversal.AdaTraversalStep> {
+
+    /**
+     * A node and its context on this traversal path.
+     *
+     * @param node The node to check, including its Libadalang semantic context.
+     * @param inInstantiation Whether this step visits the node as part of a generic instantiation.
+     * @param sourceMode The source mode (Ada or SPARK) assigned to this node for this visit.
+     */
+    public record AdaTraversalStep(
+        LangkitSupport.NodeInterface node,
+        boolean inInstantiation,
+        RuleInstance.SourceMode sourceMode
+    ) implements TraversalStep {
+        @Override
+        public boolean appliesTo(Rule rule) {
+            return !inInstantiation || rule.followGenericInstantiations();
+        }
+    }
 
     /** Whether to follow generic instantiations to their designated declarations and bodies. */
     private final boolean followInstantiations;
@@ -54,12 +73,12 @@ public final class AdaCheckerTraversal implements CheckerTraversal {
     }
 
     @Override
-    public Iterator<TraversalStep> iterator(LangkitSupport.NodeInterface root) {
+    public Iterator<AdaTraversalStep> iterator(LangkitSupport.NodeInterface root) {
         return new Iterator<>() {
-            private final Deque<TraversalStep> pending = new ArrayDeque<>(
-                List.of(new TraversalStep(root, false, RuleInstance.SourceMode.ADA))
+            private final Deque<AdaTraversalStep> pending = new ArrayDeque<>(
+                List.of(new AdaTraversalStep(root, false, RuleInstance.SourceMode.ADA))
             );
-            private TraversalStep stepToExpand;
+            private AdaTraversalStep stepToExpand;
 
             private void expandPreviousStep() {
                 // Resolve successors after the caller has checked the current node.
@@ -76,7 +95,7 @@ public final class AdaCheckerTraversal implements CheckerTraversal {
             }
 
             @Override
-            public TraversalStep next() {
+            public AdaTraversalStep next() {
                 expandPreviousStep();
                 stepToExpand = pending.pop();
                 return stepToExpand;
@@ -84,22 +103,22 @@ public final class AdaCheckerTraversal implements CheckerTraversal {
         };
     }
 
-    private void pushSuccessors(TraversalStep visit, Deque<TraversalStep> pending) {
+    private void pushSuccessors(AdaTraversalStep visit, Deque<AdaTraversalStep> pending) {
         switch (visit.node()) {
             case Libadalang.GenericInstantiation instantiation -> {
                 if (followInstantiations) {
                     var declaration = instantiation.pDesignatedGenericDecl();
                     var body = declaration.pBodyPartForDecl(false);
                     if (!body.isNone()) {
-                        pending.push(new TraversalStep(body, true, visit.sourceMode()));
+                        pending.push(new AdaTraversalStep(body, true, visit.sourceMode()));
                     }
-                    pending.push(new TraversalStep(declaration, true, visit.sourceMode()));
+                    pending.push(new AdaTraversalStep(declaration, true, visit.sourceMode()));
                 }
             }
             case Libadalang.BodyStub stub -> {
                 if (visit.inInstantiation()) {
                     var body = stub.pNextPartForDecl(false);
-                    pending.push(new TraversalStep(body, true, visit.sourceMode()));
+                    pending.push(new AdaTraversalStep(body, true, visit.sourceMode()));
                 }
             }
             default -> {}
@@ -116,7 +135,7 @@ public final class AdaCheckerTraversal implements CheckerTraversal {
                         ? RuleInstance.SourceMode.SPARK
                         : RuleInstance.SourceMode.ADA;
                 }
-                pending.push(new TraversalStep(child, visit.inInstantiation(), sourceMode));
+                pending.push(new AdaTraversalStep(child, visit.inInstantiation(), sourceMode));
             }
         }
     }

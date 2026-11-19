@@ -30,11 +30,7 @@ public class Main {
             var visit = visits.next();
             nodesPreserved &= visit.node() == expected;
             System.out.println(
-                visit.node().getText() +
-                ": in instantiation=" +
-                visit.inInstantiation() +
-                ", source mode=" +
-                visit.sourceMode()
+                visit.node().getText() + ": source mode=" + visit.sourceMode()
             );
         }
         System.out.println("Node identities and order preserved: " + nodesPreserved);

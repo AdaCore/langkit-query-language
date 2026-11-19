@@ -7,6 +7,8 @@ package com.adacore.lkql_jit.driver.checker.ada;
 
 import com.adacore.langkit_support.LangkitSupport.NodeInterface;
 import com.adacore.libadalang.Libadalang;
+import com.adacore.lkql_jit.driver.checker.CheckerTraversal.TraversalStep;
+import com.adacore.lkql_jit.driver.checker.ada.AdaCheckerTraversal.AdaTraversalStep;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContext;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContextProvider;
 import com.adacore.lkql_jit.driver.source_support.SourceSection;
@@ -15,6 +17,14 @@ import java.util.Optional;
 
 /** Supplies Ada-specific context for checker diagnostics. */
 public final class AdaDiagnosticContextProvider implements DiagnosticContextProvider {
+
+    @Override
+    public Optional<DiagnosticContext> contextFor(TraversalStep step) {
+        if (step instanceof AdaTraversalStep adaStep && !adaStep.inInstantiation()) {
+            return Optional.empty();
+        }
+        return contextFor(step.node());
+    }
 
     @Override
     public Optional<DiagnosticContext> contextFor(NodeInterface node) {
