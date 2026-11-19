@@ -58,9 +58,10 @@ import picocli.CommandLine;
  * <p>
  * The files to patch are the ones the report designates: a relative URI is
  * resolved from the root its "uriBaseId" names among the ones the report
- * declares in "originalUriBaseIds", while an absolute URI needs no root and is
- * taken as it is. Every path is canonicalized, with symbolic links followed, so
- * that a same file is always recognized as such.
+ * declares in "originalUriBaseIds", optionally relocated with '--uri-base',
+ * while an absolute URI needs no root and is taken as it is. Every path is
+ * canonicalized, with symbolic links followed, so that a same file is always
+ * recognized as such.
  *
  * <p>
  * Applied fixes are recorded in a state file, next to the report (see
@@ -96,6 +97,15 @@ public class LKQLPatch extends BaseSubcommand {
             " selecting the files bearing it wherever they are"
     )
     public List<String> sources = new ArrayList<>();
+
+    @CommandLine.Option(
+        names = { "--uri-base" },
+        paramLabel = "<id>=<path>",
+        description = "Relocate a SARIF URI base to a local directory. May be repeated for" +
+            " different base identifiers. Relative paths are resolved from the current directory." +
+            " Each override applies only to runs that declare its base identifier"
+    )
+    public Map<String, Path> uriBases = new LinkedHashMap<>();
 
     @CommandLine.Option(
         names = { "--exclude-rule" },
@@ -208,7 +218,11 @@ public class LKQLPatch extends BaseSubcommand {
             return 1;
         }
         // Load the fixes from the SARIF report
-        final var maybeFixes = SarifFixLoader.load(sarifFile.toAbsolutePath(), diagnostics);
+        final var maybeFixes = SarifFixLoader.load(
+            sarifFile.toAbsolutePath(),
+            uriBases,
+            diagnostics
+        );
         if (maybeFixes.isEmpty()) {
             return 1;
         }
