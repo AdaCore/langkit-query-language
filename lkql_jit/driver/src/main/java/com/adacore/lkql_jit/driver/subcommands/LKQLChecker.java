@@ -9,6 +9,7 @@ import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.lkql_jit.Constants;
 import com.adacore.lkql_jit.driver.checker.*;
 import com.adacore.lkql_jit.driver.checker.ada.AdaCheckerTraversal;
+import com.adacore.lkql_jit.driver.checker.ada.AdaDiagnosticContextProvider;
 import com.adacore.lkql_jit.driver.diagnostics.SarifReportCreator;
 import com.adacore.lkql_jit.driver.diagnostics.TextReportCreator;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Error;
@@ -194,6 +195,8 @@ public class LKQLChecker extends BaseSubcommand {
                     autoFixMode,
                     disableFormatting,
                     reportFormat == ReportFormat.SARIF
+                        ? Optional.of(new AdaDiagnosticContextProvider())
+                        : Optional.empty()
                 );
                 checkerRun.start(diagnostics);
             } catch (PolyglotException e) {

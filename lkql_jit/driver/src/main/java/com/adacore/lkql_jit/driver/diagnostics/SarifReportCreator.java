@@ -183,34 +183,36 @@ public final class SarifReportCreator extends BaseReportCreator {
                 result.setFixes(Set.of(fix));
             });
 
-            // If the rule violation comes from a generic instantiation
-            if (!violation.genericTrace.isEmpty()) {
-                var codeFlow = new CodeFlow();
+            violation.context
+                .filter(context -> !context.locations().isEmpty())
+                .ifPresent(context -> {
+                    var codeFlow = new CodeFlow();
 
-                // Create the message object
-                var codeFlowMessage = new Message();
-                codeFlowMessage.setText("Generic instantiation chain");
-                codeFlow.setMessage(codeFlowMessage);
+                    // Create the message object
+                    var codeFlowMessage = new Message();
+                    codeFlowMessage.setText(context.description());
+                    codeFlow.setMessage(codeFlowMessage);
 
-                // Create the thread flow object that contains all instantiation locations
-                var threadFlow = new ThreadFlow();
-                threadFlow.setLocations(
-                    violation.genericTrace
-                        .stream()
-                        .map(l -> {
-                            var threadFlowLocation = new ThreadFlowLocation();
-                            var threadFlowInnerLoc = new Location();
-                            threadFlowInnerLoc.setPhysicalLocation(toPhysicalLocation(l).get());
-                            threadFlowLocation.setLocation(threadFlowInnerLoc);
-                            return threadFlowLocation;
-                        })
-                        .toList()
-                );
-                codeFlow.setThreadFlows(List.of(threadFlow));
+                    // Create the thread flow object that contains the related locations
+                    var threadFlow = new ThreadFlow();
+                    threadFlow.setLocations(
+                        context
+                            .locations()
+                            .stream()
+                            .map(l -> {
+                                var threadFlowLocation = new ThreadFlowLocation();
+                                var threadFlowInnerLoc = new Location();
+                                threadFlowInnerLoc.setPhysicalLocation(toPhysicalLocation(l).get());
+                                threadFlowLocation.setLocation(threadFlowInnerLoc);
+                                return threadFlowLocation;
+                            })
+                            .toList()
+                    );
+                    codeFlow.setThreadFlows(List.of(threadFlow));
 
-                // Add the code flow in the result
-                result.setCodeFlows(List.of(codeFlow));
-            }
+                    // Add the code flow in the result
+                    result.setCodeFlows(List.of(codeFlow));
+                });
 
             // Finally, add the result in the report
             results.add(result);

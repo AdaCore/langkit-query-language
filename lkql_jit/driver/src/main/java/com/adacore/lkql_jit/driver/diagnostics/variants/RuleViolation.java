@@ -7,6 +7,7 @@ package com.adacore.lkql_jit.driver.diagnostics.variants;
 
 import com.adacore.lkql_jit.driver.ListComparator;
 import com.adacore.lkql_jit.driver.checker.RuleInstance;
+import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContext;
 import com.adacore.lkql_jit.driver.source_support.SourceSection;
 import java.util.Comparator;
 import java.util.List;
@@ -20,34 +21,31 @@ public final class RuleViolation extends BaseDiagnostic {
     /** Rule instance that has been violated. */
     public final RuleInstance violatedInstance;
 
-    /**
-     * If the violation comes from an instantiated node, this contains the trace of where this
-     * instantiation comes from.
-     */
-    public final List<SourceSection> genericTrace;
+    /** Context reported alongside the violation's primary location. */
+    public final Optional<DiagnosticContext> context;
 
     // ----- Constructors -----
 
-    /** Create a new rule violation diagnostic with a generic trace. */
+    /** Create a new rule violation diagnostic with frontend context. */
     public RuleViolation(
         String message,
         RuleInstance violatedInstance,
         SourceSection location,
-        List<SourceSection> genericTrace
+        Optional<DiagnosticContext> context
     ) {
         // This isn't possible to provide no location for a rule violation
         super(message, Optional.of(location));
         this.violatedInstance = violatedInstance;
-        this.genericTrace = genericTrace;
+        this.context = context;
     }
 
     /** Create a new rule violation diagnostic with the message of the violated instance. */
     public RuleViolation(
         RuleInstance violatedInstance,
         SourceSection location,
-        List<SourceSection> genericTrace
+        Optional<DiagnosticContext> context
     ) {
-        this(violatedInstance.instantiatedRule.message(), violatedInstance, location, genericTrace);
+        this(violatedInstance.instantiatedRule.message(), violatedInstance, location, context);
     }
 
     // ----- Instance methods -----
@@ -57,7 +55,11 @@ public final class RuleViolation extends BaseDiagnostic {
         var superRes = super.compareTo(other);
         if (other instanceof RuleViolation otherViolation && superRes == 0) {
             return Comparator.comparing((RuleViolation v) -> v.violatedInstance.identifier())
-                .thenComparing(v -> v.genericTrace, new ListComparator<>(SourceSection::compareTo))
+                .thenComparing(
+                    v -> v.context.map(DiagnosticContext::locations).orElse(List.of()),
+                    new ListComparator<>(SourceSection::compareTo)
+                )
+                .thenComparing(v -> v.context.map(DiagnosticContext::description).orElse(""))
                 .compare(this, otherViolation);
         } else {
             return superRes;
