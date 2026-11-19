@@ -1,0 +1,8 @@
+root: in instantiation=false, source mode=GENERAL
+left: in instantiation=false, source mode=GENERAL
+leaf: in instantiation=false, source mode=GENERAL
+right: in instantiation=false, source mode=GENERAL
+Node identities and order preserved: true
+Traversal exhausted: true
+NONE traversal exhausted: true
+Deep tree nodes visited: 10000

@@ -8,6 +8,7 @@ package com.adacore.lkql_jit.driver.subcommands;
 import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.lkql_jit.Constants;
 import com.adacore.lkql_jit.driver.checker.*;
+import com.adacore.lkql_jit.driver.checker.ada.AdaCheckerTraversal;
 import com.adacore.lkql_jit.driver.diagnostics.SarifReportCreator;
 import com.adacore.lkql_jit.driver.diagnostics.TextReportCreator;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Error;
@@ -189,6 +190,7 @@ public class LKQLChecker extends BaseSubcommand {
                     context,
                     analysisContext,
                     specifiedUnits,
+                    AdaCheckerTraversal.forRules(ruleInstances),
                     autoFixMode,
                     disableFormatting,
                     reportFormat == ReportFormat.SARIF

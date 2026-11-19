@@ -11,6 +11,7 @@ import com.adacore.lkql_jit.driver.checker.CheckerRun;
 import com.adacore.lkql_jit.driver.checker.RuleInstance;
 import com.adacore.lkql_jit.driver.checker.RuleRepository;
 import com.adacore.lkql_jit.driver.checker.Utils;
+import com.adacore.lkql_jit.driver.checker.ada.AdaCheckerTraversal;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticCollector;
 import com.adacore.lkql_jit.driver.diagnostics.SarifReportCreator;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Error;
@@ -250,6 +251,7 @@ public class GNATcheckWorker extends BaseSubcommand {
                     context,
                     analysisContext,
                     analysisUnits,
+                    AdaCheckerTraversal.forRules(ruleInstances),
                     exportAutoFix
                         ? CheckerRun.AutoFixMode.IN_REPORT
                         : CheckerRun.AutoFixMode.DISABLED,

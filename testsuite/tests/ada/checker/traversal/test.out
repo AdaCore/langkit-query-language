@@ -1,0 +1,11 @@
+Follow instantiations: false
+  main.adb: in instantiation=false
+  Repeated hasNext() stable: true
+Follow instantiations: true
+  template-helper.adb: in instantiation=true
+  template.adb: in instantiation=true
+  template-helper.adb: in instantiation=true
+  template.adb: in instantiation=true
+  main.adb: in instantiation=false
+  Repeated hasNext() stable: true
+SPARK source mode: SPARK
