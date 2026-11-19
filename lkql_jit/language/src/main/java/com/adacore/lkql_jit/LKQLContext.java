@@ -184,6 +184,10 @@ public final class LKQLContext {
         return this.analysisContext;
     }
 
+    public LangkitSupport.RewritingNodeInterface getNoneRewritingNode() {
+        return this.analysisContext.getNoneRewritingNode();
+    }
+
     public LangkitSupport.RewritingContextInterface getRewritingContext() {
         var ctx = this.analysisContext.getRewritingContext();
         if (ctx == null) {
