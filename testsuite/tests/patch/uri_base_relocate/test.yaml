@@ -1,0 +1,4 @@
+driver: patch
+# Relocating a parent also relocates derived bases and artifact digests.
+# Absolute artifact URIs and paths leading above a base still work.
+args: [--uri-base, URI_BASE_DIR=.]
