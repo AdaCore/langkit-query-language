@@ -15,6 +15,7 @@ import com.adacore.lkql_jit.values.interop.LKQLList;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.nodes.Node;
 import com.oracle.truffle.api.nodes.UnexpectedResultException;
+import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -50,9 +51,7 @@ public final class ReflectionUtils {
             res = Libadalang.Symbol.create(resString);
         }
         // If the required type is a unit array
-        // TODO: Genericise LKQL issue #501. Can't make this code work using the LangkitSupport
-        //  interface (convert a LangkitSupport.AnalysisUnit array to an LKQL list.
-        else if (type.equals(Libadalang.AnalysisUnit[].class)) {
+        else if (LangkitSupport.AnalysisUnit[].class.isAssignableFrom(type)) {
             LKQLList resList;
             try {
                 resList = LKQLTypeSystemGen.expectLKQLList(res);
@@ -64,8 +63,10 @@ public final class ReflectionUtils {
                 );
             }
             LangkitSupport.AnalysisUnit[] resArray =
-                // TODO: Genericise LKQL issue. See comment above.
-                new Libadalang.AnalysisUnit[(int) resList.size()];
+                (LangkitSupport.AnalysisUnit[]) Array.newInstance(
+                    type.getComponentType(),
+                    (int) resList.size()
+                );
             for (int i = 0; i < resList.size(); i++) {
                 try {
                     resArray[i] = LKQLTypeSystemGen.expectAnalysisUnit(resList.get(i));
