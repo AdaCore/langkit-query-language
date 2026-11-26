@@ -133,7 +133,9 @@ public class BaseTranslationPass {
     protected LangkitSupport.Reflection.Node getNodeDescription(
         LangkitSupport.NodeInterface nodeKindId
     ) {
-        final var description = Libadalang.NODE_DESCRIPTION_MAP.get(nodeKindId.getText());
+        final var text = nodeKindId.getText();
+        if (text.equals("BaseNode")) return null;
+        final var description = Libadalang.NODE_DESCRIPTION_MAP.get(text);
         if (description == null) {
             errors.invalidKindName(loc(nodeKindId));
             return null;

@@ -223,7 +223,7 @@ public class StubsGenerator {
         // Now handle the inheritance part
         var superNodeType = nodeType.clazz().getSuperclass();
         if (superNodeType == Object.class) {
-            output.append("Node ");
+            output.append("BaseNode ");
         } else {
             output.append(toLktType(superNodeType)).append(' ');
         }
