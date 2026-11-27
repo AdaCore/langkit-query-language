@@ -1,0 +1,11 @@
+# lkql version: 2
+
+val stmt = (from all_nodes match IfStmt).head_or(null)
+val alternatives = stmt.f_alternatives
+val _ = print(stmt.f_cond_expr.same_tokens(alternatives?[0].f_cond_expr))
+
+val numbers = alternatives?[1].f_cond_expr
+val _ = print(numbers.f_left.same_tokens(numbers.f_right))
+
+val strings = alternatives?[2].f_cond_expr
+val _ = print(strings.f_left.same_tokens(strings.f_right))
