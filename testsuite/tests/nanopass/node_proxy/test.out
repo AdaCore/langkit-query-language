@@ -1,2 +1,3 @@
 Root: ParenExpr
 Child: NumLit 42
+Null matches: false
