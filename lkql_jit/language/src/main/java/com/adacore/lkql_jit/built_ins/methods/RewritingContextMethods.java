@@ -5,10 +5,10 @@
 
 package com.adacore.lkql_jit.built_ins.methods;
 
+import com.adacore.langkit_support.LangkitSupport.LangkitException;
 import com.adacore.langkit_support.LangkitSupport.MemberReferenceInterface;
 import com.adacore.langkit_support.LangkitSupport.RewritingContextInterface;
 import com.adacore.langkit_support.LangkitSupport.RewritingNodeInterface;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.annotations.BuiltInMethod;
 import com.adacore.lkql_jit.annotations.BuiltinMethodContainer;
 import com.adacore.lkql_jit.built_ins.BuiltInBody;
@@ -53,7 +53,7 @@ public final class RewritingContextMethods {
                 if (byNode != null) {
                     toReplace.replace(byNode);
                 }
-            } catch (Libadalang.LangkitException e) {
+            } catch (LangkitException e) {
                 throw LKQLRuntimeError.langkitError(e, this);
             }
             return ctx;
@@ -100,7 +100,7 @@ public final class RewritingContextMethods {
         ) {
             try {
                 convert(frame, node, false).insertBefore(convert(frame, newNode, false));
-            } catch (Libadalang.LangkitException e) {
+            } catch (LangkitException e) {
                 throw LKQLRuntimeError.langkitError(e, this);
             }
             return ctx;
@@ -122,7 +122,7 @@ public final class RewritingContextMethods {
         ) {
             try {
                 convert(frame, node, false).insertAfter(convert(frame, newNode, false));
-            } catch (Libadalang.LangkitException e) {
+            } catch (LangkitException e) {
                 throw LKQLRuntimeError.langkitError(e, this);
             }
             return ctx;
@@ -141,7 +141,7 @@ public final class RewritingContextMethods {
         ) {
             try {
                 convert(frame, node, false).insertFirst(convert(frame, newNode, false));
-            } catch (Libadalang.LangkitException e) {
+            } catch (LangkitException e) {
                 throw LKQLRuntimeError.langkitError(e, this);
             }
             return ctx;
@@ -160,7 +160,7 @@ public final class RewritingContextMethods {
         ) {
             try {
                 convert(frame, node, false).insertLast(convert(frame, newNode, false));
-            } catch (Libadalang.LangkitException e) {
+            } catch (LangkitException e) {
                 throw LKQLRuntimeError.langkitError(e, this);
             }
             return ctx;
@@ -182,7 +182,7 @@ public final class RewritingContextMethods {
             // Call the removing method and return the context
             try {
                 convert(frame, objToRemove, false).removeFromParent();
-            } catch (Libadalang.LangkitException e) {
+            } catch (LangkitException e) {
                 throw LKQLRuntimeError.langkitError(e, this);
             }
             return ctx;
