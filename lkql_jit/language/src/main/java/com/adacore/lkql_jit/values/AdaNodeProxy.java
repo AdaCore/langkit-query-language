@@ -6,20 +6,19 @@
 package com.adacore.lkql_jit.values;
 
 import com.adacore.langkit_support.LangkitSupport.NodeInterface;
-import com.adacore.libadalang.Libadalang;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import java.util.HashMap;
 
 /**
- * This class is a proxy to a typed (native Libadalang) Ada node.
+ * This class is a proxy to a typed native Langkit node.
  * This allows the rewriting code to handle the native nodes and the dynamic
  * nodes transparently.
- * It's used only in the first nanopasss (see {@link DynamicAdaNode} for the
+ * It's used only in the first nanopass (see {@link DynamicAdaNode} for the
  * others), and it's then replaced by a DynamicAdaNode.
  */
 public class AdaNodeProxy extends DynamicAdaNode {
 
-    /** The native libadalang node this class proxies to */
+    /** The native Langkit node this class proxies to. */
     public final NodeInterface base;
 
     @TruffleBoundary
@@ -30,7 +29,7 @@ public class AdaNodeProxy extends DynamicAdaNode {
     @TruffleBoundary
     private AdaNodeProxy(NodeInterface root) {
         super(
-            ((Libadalang.AdaNode) root).getClassName(),
+            root.getDescription().className(),
             new HashMap<>(),
             new HashMap<>(),
             root.isListNode()

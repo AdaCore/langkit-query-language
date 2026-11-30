@@ -1,0 +1,2 @@
+Root: ParenExpr
+Child: NumLit 42

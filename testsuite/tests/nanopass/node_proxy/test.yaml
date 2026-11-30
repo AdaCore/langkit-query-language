@@ -1,0 +1,4 @@
+driver: java
+description: |
+  Check that the nanopass proxy preserves node kinds and literal text from an
+  LKT tree.
