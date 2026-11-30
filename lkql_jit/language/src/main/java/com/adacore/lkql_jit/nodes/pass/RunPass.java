@@ -11,8 +11,8 @@ import com.adacore.lkql_jit.langkit_translator.passes.Hierarchy;
 import com.adacore.lkql_jit.nodes.LKQLNode;
 import com.adacore.lkql_jit.utils.functions.FrameUtils;
 import com.adacore.lkql_jit.utils.functions.ObjectUtils;
-import com.adacore.lkql_jit.values.AdaNodeProxy;
 import com.adacore.lkql_jit.values.LKQLFunction;
+import com.adacore.lkql_jit.values.LangkitNodeProxy;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.interop.ArityException;
@@ -58,7 +58,7 @@ public class RunPass extends LKQLNode {
         final var units = new Object[roots.length];
         for (int i = 0; i < roots.length; i++) {
             debugAST(i, roots[i].dumpTree());
-            units[i] = AdaNodeProxy.convertAST(roots[i]);
+            units[i] = LangkitNodeProxy.convertAST(roots[i]);
         }
 
         ctx.setTypingContext(Hierarchy.initial());

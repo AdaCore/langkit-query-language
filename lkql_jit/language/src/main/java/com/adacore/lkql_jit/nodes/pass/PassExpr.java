@@ -9,7 +9,7 @@ import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.exceptions.LKQLEngineException;
 import com.adacore.lkql_jit.nodes.expressions.Expr;
 import com.adacore.lkql_jit.nodes.expressions.value_read.ReadParameter;
-import com.adacore.lkql_jit.values.DynamicAdaNode;
+import com.adacore.lkql_jit.values.DynamicNode;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import com.oracle.truffle.api.dsl.Fallback;
 import com.oracle.truffle.api.dsl.NodeChild;
@@ -62,7 +62,7 @@ public abstract class PassExpr extends Expr {
     }
 
     @Specialization
-    public Object onDynamicAdaNode(VirtualFrame frame, DynamicAdaNode input) {
+    public Object onDynamicNode(VirtualFrame frame, DynamicNode input) {
         final var typingContext = LKQLContext.get(this).getTypingContext();
         for (var c : add.classes) {
             typingContext.add(c.name);
@@ -107,7 +107,7 @@ public abstract class PassExpr extends Expr {
     // core logic
 
     @TruffleBoundary
-    private DynamicAdaNode getUpdatedTree(DynamicAdaNode tree, MaterializedFrame frame) {
+    private DynamicNode getUpdatedTree(DynamicNode tree, MaterializedFrame frame) {
         // recurse on children first (bottom up)
         for (var child : List.copyOf(tree.children.entrySet())) {
             tree.children.put(child.getKey(), getUpdatedTree(child.getValue(), frame));
@@ -117,7 +117,7 @@ public abstract class PassExpr extends Expr {
         for (var arm : rewrite.getArms()) {
             var rewriteResult = arm.executeArm(frame, tree);
             if (rewriteResult != null) {
-                return (DynamicAdaNode) rewriteResult;
+                return (DynamicNode) rewriteResult;
             }
         }
 

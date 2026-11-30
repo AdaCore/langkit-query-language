@@ -6,7 +6,7 @@
 package com.adacore.lkql_jit.nodes.expressions;
 
 import com.adacore.lkql_jit.nodes.arguments.ArgList;
-import com.adacore.lkql_jit.values.DynamicAdaNode;
+import com.adacore.lkql_jit.values.DynamicNode;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.source.SourceSection;
 
@@ -64,7 +64,7 @@ public final class DynamicConstructorCall extends Expr {
         for (int i = 0; i < arity(); i++) {
             argVals[i] = args.getArgs()[i].executeGeneric(frame);
         }
-        return new DynamicAdaNode(nodeKind, argVals, this.getArgNames());
+        return new DynamicNode(nodeKind, argVals, this.getArgNames());
     }
 
     // ----- Override methods -----

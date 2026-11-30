@@ -13,21 +13,21 @@ import java.util.HashMap;
  * This class is a proxy to a typed native Langkit node.
  * This allows the rewriting code to handle the native nodes and the dynamic
  * nodes transparently.
- * It's used only in the first nanopass (see {@link DynamicAdaNode} for the
- * others), and it's then replaced by a DynamicAdaNode.
+ * It's used only in the first nanopass (see {@link DynamicNode} for the
+ * others), and it's then replaced by a DynamicNode.
  */
-public class AdaNodeProxy extends DynamicAdaNode {
+public class LangkitNodeProxy extends DynamicNode {
 
     /** The native Langkit node this class proxies to. */
     public final NodeInterface base;
 
     @TruffleBoundary
-    public static AdaNodeProxy convertAST(NodeInterface root) {
-        return new AdaNodeProxy(root);
+    public static LangkitNodeProxy convertAST(NodeInterface root) {
+        return new LangkitNodeProxy(root);
     }
 
     @TruffleBoundary
-    private AdaNodeProxy(NodeInterface root) {
+    private LangkitNodeProxy(NodeInterface root) {
         super(
             root.getDescription().className(),
             new HashMap<>(),
@@ -43,14 +43,14 @@ public class AdaNodeProxy extends DynamicAdaNode {
 
         if (root.isListNode()) {
             for (int i = 0; i < root.getChildrenCount(); i++) {
-                children.put("item_" + i, new AdaNodeProxy(root.getChild(i)));
+                children.put("item_" + i, new LangkitNodeProxy(root.getChild(i)));
             }
         } else if (root.isTokenNode()) {
             fields.put("value", root.getText());
         } else {
             final var fieldNames = root.getFieldNames();
             for (int i = 0; i < fieldNames.length; i++) {
-                children.put(fieldNames[i], new AdaNodeProxy(root.getChild(i)));
+                children.put(fieldNames[i], new LangkitNodeProxy(root.getChild(i)));
             }
         }
     }
