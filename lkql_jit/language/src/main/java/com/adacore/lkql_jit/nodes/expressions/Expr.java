@@ -6,7 +6,6 @@
 package com.adacore.lkql_jit.nodes.expressions;
 
 import com.adacore.langkit_support.LangkitSupport;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.LKQLTypeSystemGen;
 import com.adacore.lkql_jit.nodes.LKQLNode;
 import com.adacore.lkql_jit.values.*;
@@ -192,9 +191,9 @@ public abstract class Expr extends LKQLNode {
      * @throws UnexpectedResultException If the node cannot be evaluated as a rewriting context.
      */
     @SuppressWarnings("unused")
-    public Libadalang.RewritingContext executeRewritingContext(VirtualFrame frame)
+    public LangkitSupport.RewritingContextInterface executeRewritingContext(VirtualFrame frame)
         throws UnexpectedResultException {
-        return LKQLTypeSystemGen.expectRewritingContext(executeGeneric(frame));
+        return LKQLTypeSystemGen.expectRewritingContextInterface(executeGeneric(frame));
     }
 
     /**

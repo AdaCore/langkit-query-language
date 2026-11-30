@@ -174,7 +174,7 @@ public final class LKQLTypesHelper {
             return LKQL_OBJECT;
         } else if (LKQLTypeSystemGen.isLKQLNamespace(obj)) {
             return LKQL_NAMESPACE;
-        } else if (LKQLTypeSystemGen.isRewritingContext(obj)) {
+        } else if (LKQLTypeSystemGen.isRewritingContextInterface(obj)) {
             return REWRITING_CONTEXT;
         } else if (LKQLTypeSystemGen.isRewritingNodeInterface(obj)) {
             return REWRITING_NODE;
