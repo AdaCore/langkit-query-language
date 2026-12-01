@@ -182,7 +182,7 @@ fun is_local_object(o : BasicDecl) : Bool =
 |" Return ``true`` if ``o`` is immediately in the scope of a package spec,
 |" body or generic package.
 @memoized
-fun is_in_package_scope(o : Node) : Bool = match o?.parent {
+fun is_in_package_scope(o : AdaNode) : Bool = match o?.parent {
     case BasePackageDecl     => true
     case PackageBody         => true
     case SingleTaskDecl      => false
@@ -209,7 +209,7 @@ fun is_program_unit(n : AdaNode) : Bool =
 
 |" Return ``true`` if ``o`` is located in a library unit body
 @memoized
-fun is_in_library_unit_body(o : Node) : Bool = match o?.parent {
+fun is_in_library_unit_body(o : AdaNode) : Bool = match o?.parent {
     case s @ SubpBody    => s?.parent is LibraryItem
     case p @ PackageBody => p?.parent is LibraryItem
     case null          => false
@@ -218,7 +218,7 @@ fun is_in_library_unit_body(o : Node) : Bool = match o?.parent {
 
 
 |" Return the position of node ``n`` in its current list of siblings
-fun param_pos(n : Node, pos: Int = 0) : Int =
+fun param_pos(n : AdaNode, pos: Int = 0) : Int =
     if n == null then pos else param_pos(n?.previous_sibling(), pos+1)
 
 # TODO: move this in LAL
@@ -933,7 +933,7 @@ fun full_parent_types_body(this : BaseTypeDecl) : Rec[BaseTypeDecl, BaseTypeDecl
     case _ => Rec([], [])
 }
 
-fun follow_generics(this: Node): Stream[AdaNode] = match this {
+fun follow_generics(this: AdaNode): Stream[AdaNode] = match this {
     case gi@GenericInstantiation => {
         val gen_decl = gi.p_designated_generic_decl();
         val gen_body = gen_decl.p_body_part_for_decl(false);

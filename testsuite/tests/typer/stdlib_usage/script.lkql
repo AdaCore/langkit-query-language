@@ -10,7 +10,7 @@ from libadalang import *
 import stdlib
 
 val exprs = (
-    from units().map((u) => u.root).flat_map(stdlib.follow_generics)
+    from units().map((u) => u.root.as[AdaNode]).flat_map(stdlib.follow_generics)
     match o@ObjectDecl
     select o.f_default_expr
 )
