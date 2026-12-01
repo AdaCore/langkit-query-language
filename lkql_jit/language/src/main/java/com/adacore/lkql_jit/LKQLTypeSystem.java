@@ -6,7 +6,6 @@
 package com.adacore.lkql_jit;
 
 import com.adacore.langkit_support.LangkitSupport;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.values.*;
 import com.adacore.lkql_jit.values.interfaces.Indexable;
 import com.adacore.lkql_jit.values.interfaces.Iterable;
@@ -43,7 +42,7 @@ import java.math.BigInteger;
         LangkitSupport.NodeInterface.class,
         LangkitSupport.TokenInterface.class,
         LangkitSupport.AnalysisUnit.class,
-        Libadalang.RewritingContext.class,
+        LangkitSupport.RewritingContextInterface.class,
         LangkitSupport.RewritingNodeInterface.class,
         LangkitSupport.MemberReferenceInterface.class,
         DynamicAdaNode.class,
