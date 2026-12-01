@@ -1,7 +1,11 @@
 # ----- Type declarations -----
 
 # TODO: remove useless declarations (langkit#1029)
+# These declarations are all needed in some way by the internals of the
+# typechecker. They are theoretically not needed to typecheck LKQL
+# correctly.
 @builtin generic[T] trait BasicTrait {}
+@builtin generic[T] trait Node {}
 @builtin @covariant generic[N] struct Entity {}
 
 @open enum Bool { case false, true }
