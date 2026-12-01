@@ -93,6 +93,7 @@ public final class ReflectionUtils {
             for (int i = 0; i < refinedArgs.length; i++) {
                 LangkitSupport.Reflection.Param currentParam = fieldDescription.params().get(i);
                 if (i < arguments.length) {
+                    var argumentNode = args == null ? null : args[i];
                     if (
                         LangkitSupport.SymbolInterface.class.isAssignableFrom(currentParam.type())
                     ) {
@@ -100,14 +101,18 @@ public final class ReflectionUtils {
                             throw LKQLRuntimeError.wrongType(
                                 LKQLTypesHelper.LKQL_STRING,
                                 LKQLTypesHelper.fromJava(arguments[i]),
-                                args[i]
+                                argumentNode
                             );
                         }
                         try (var context = node.getUnit().getContext()) {
                             refinedArgs[i] = context.createSymbol(text);
                         }
                     } else {
-                        refinedArgs[i] = refineArgument(arguments[i], currentParam.type(), args[i]);
+                        refinedArgs[i] = refineArgument(
+                            arguments[i],
+                            currentParam.type(),
+                            argumentNode
+                        );
                     }
                 } else {
                     if (currentParam.defaultValue().isPresent()) {

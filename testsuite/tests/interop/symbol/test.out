@@ -1,2 +1,3 @@
 Has abstract annotation: true
 Symbol text: Sample
+Type error: expected Str but got Int
