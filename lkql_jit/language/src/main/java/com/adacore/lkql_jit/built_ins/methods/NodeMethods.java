@@ -8,16 +8,13 @@ package com.adacore.lkql_jit.built_ins.methods;
 import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.langkit_support.LangkitSupport.AnalysisUnit;
 import com.adacore.langkit_support.LangkitSupport.NodeInterface;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.annotations.BuiltInMethod;
 import com.adacore.lkql_jit.annotations.BuiltinMethodContainer;
 import com.adacore.lkql_jit.annotations.DefaultVal;
 import com.adacore.lkql_jit.built_ins.BuiltInBody;
 import com.adacore.lkql_jit.utils.LKQLTypesHelper;
-import com.adacore.lkql_jit.utils.functions.ObjectUtils;
 import com.adacore.lkql_jit.utils.functions.ReflectionUtils;
-import com.adacore.lkql_jit.utils.functions.StringUtils;
 import com.adacore.lkql_jit.values.LKQLNull;
 import com.adacore.lkql_jit.values.LKQLUnit;
 import com.adacore.lkql_jit.values.lists.LKQLArrayList;
@@ -163,7 +160,7 @@ public final class NodeMethods {
 
     @BuiltInMethod(
         name = "same_tokens",
-        doc = "Return whether two nodes have the same tokens, ignoring trivias"
+        doc = "Return whether two nodes have equivalent token sequences, ignoring trivia"
     )
     abstract static class SameTokensExpr extends BuiltInBody {
 
@@ -179,16 +176,7 @@ public final class NodeMethods {
             // Compare all the node's tokens
             while (!leftToken.isNone() && !rightToken.isNone()) {
                 if (leftToken.getKind() != rightToken.getKind()) return false;
-                if (leftToken.getKind() == Libadalang.TokenKind.ADA_IDENTIFIER) {
-                    if (
-                        !ObjectUtils.equals(
-                            StringUtils.toLowerCase(leftToken.getText()),
-                            StringUtils.toLowerCase(rightToken.getText())
-                        )
-                    ) return false;
-                } else if (!ObjectUtils.equals(leftToken.getText(), rightToken.getText())) {
-                    return false;
-                }
+                if (!leftToken.isEquivalent(rightToken)) return false;
 
                 if (leftToken.equals(leftEnd)) {
                     return rightToken.equals(rightEnd);
