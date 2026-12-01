@@ -227,6 +227,17 @@ public class StubsGenerator {
         } else {
             output.append(toLktType(superNodeType)).append(' ');
         }
+
+        // Handle list nodes
+        if (nodeType.isListNode()) {
+            final var elementClass = getElementClass(nodeType);
+            // Emit special field for constructor typing
+            output
+                .append("implements Indexable[")
+                .append(elementClass.getSimpleName())
+                .append("] ");
+        }
+
         output.append("{\n");
 
         // Specialize types for RootNode
@@ -243,6 +254,14 @@ public class StubsGenerator {
                 .append("    @builtin @property fun children(): List[")
                 .append(nodeType.className())
                 .append("]\n");
+            output
+                .append("    @builtin fun previous_sibling(): ")
+                .append(nodeType.className())
+                .append("\n");
+            output
+                .append("    @builtin fun next_sibling(): ")
+                .append(nodeType.className())
+                .append("\n");
         }
 
         // Emit the "to_rewriting" property
@@ -264,6 +283,20 @@ public class StubsGenerator {
 
         // Finally close the node class
         output.append("}\n\n");
+    }
+
+    private static Class<?> getElementClass(LangkitSupport.Reflection.Node nodeType) {
+        try {
+            // get Iterator<T> from iterator() method of list node
+            final var genericIteratorType = (ParameterizedType) nodeType
+                .clazz()
+                .getMethod("iterator")
+                .getGenericReturnType();
+            // get type T from Iterator<T>
+            return (Class<?>) genericIteratorType.getActualTypeArguments()[0];
+        } catch (NoSuchMethodException e) {
+            throw new AssertionError("Could not access the element type of a list node.", e);
+        }
     }
 
     private static void emitRewriting(
@@ -300,23 +333,12 @@ public class StubsGenerator {
 
         // Handle list nodes
         if (nodeType.isListNode()) {
-            try {
-                // get Iterator<T> from iterator() method of list node
-                var genericIteratorType = (ParameterizedType) nodeType
-                    .clazz()
-                    .getMethod("iterator")
-                    .getGenericReturnType();
-                // get type T from Iterator<T>
-                var elementClass = (Class<?>) genericIteratorType.getActualTypeArguments()[0];
-
-                // Emit special field for constructor typing
-                output
-                    .append("    _elements: List[")
-                    .append(elementClass.getSimpleName())
-                    .append("] = []\n");
-            } catch (Exception _) {
-                throw new AssertionError();
-            }
+            final var elementClass = getElementClass(nodeType);
+            // Emit special field for constructor typing
+            output
+                .append("    _elements: List[")
+                .append(elementClass.getSimpleName())
+                .append("] = []\n");
         }
 
         // Handle token nodes
