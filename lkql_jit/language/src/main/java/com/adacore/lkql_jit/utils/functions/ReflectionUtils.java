@@ -149,16 +149,14 @@ public final class ReflectionUtils {
             throw LKQLRuntimeError.create("Invalid argument type, but cannot find which", caller);
         } catch (InvocationTargetException e) {
             Throwable targetException = e.getTargetException();
-            if (targetException instanceof Libadalang.LangkitException langkitException) {
-                throw LKQLRuntimeError.langkitError(langkitException, caller);
-            } else if (targetException instanceof Error error) {
+            if (targetException instanceof Error error) {
                 // Forward fatal errors without wrapping them in
                 // LKQLRuntimeError: those shouldn't be caught as they
                 // imply that resuming execution is not appropriate. This could
                 // for example be an ExitException.
                 throw error;
             }
-            throw LKQLRuntimeError.langkitError(e.getTargetException(), caller);
+            throw LKQLRuntimeError.langkitError(targetException, caller);
         } catch (IllegalAccessException e) {
             throw LKQLRuntimeError.create("Java reflection access failed", caller);
         }

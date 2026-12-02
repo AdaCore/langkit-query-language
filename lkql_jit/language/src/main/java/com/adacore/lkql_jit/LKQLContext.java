@@ -437,7 +437,7 @@ public final class LKQLContext {
                 true,
                 8
             );
-        } catch (Libadalang.ProjectManagerException e) {
+        } catch (LangkitSupport.ProjectManagerException e) {
             throw LKQLEngineException.create(e);
         }
     }
