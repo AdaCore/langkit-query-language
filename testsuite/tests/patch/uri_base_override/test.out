@@ -1,0 +1,35 @@
+[1/2] overridden_base: violation of overridden_base (fix: Quick Fix)
+  at main.adb:3:4
+-> applied
+
+[2/2] changed_file: violation of changed_file (fix: Quick Fix)
+  at changed.adb:3:4
+-> skipped (file changed since the report)
+
+Patched 1 file(s): 1 fix(es) applied, 0 skipped, 0 conflict(s), 1 error(s).
+warning: Skipping fix for "missing_base" at other.adb:3:4: "other.adb" names "URI_BASE_DIR", which is not a usable URI base
+
+warning: Ignoring --uri-base: no run declares URI base "TYPO"
+
+error: "<working-dir>/extra_sources/changed.adb" has changed since the report was created, its fixes cannot be applied safely
+
+
+Resulting files
+===============
+
+== extra_sources/changed.adb ==
+procedure P is
+begin
+   null;
+end P;
+
+== local_sources/main.adb ==
+procedure P is
+begin
+end P;
+
+== local_sources/other.adb ==
+procedure P is
+begin
+   null;
+end P;

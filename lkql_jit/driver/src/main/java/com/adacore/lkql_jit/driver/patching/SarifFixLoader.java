@@ -94,12 +94,19 @@ public final class SarifFixLoader {
      * fix at all.
      *
      * <p>
-     * Artifact URIs are resolved as {@link #resolveArtifactUri} describes,
-     * from the roots the report declares. Problems are reported through the
+     * Artifact URIs are resolved as {@link #resolveArtifactUri} describes, from
+     * the roots the report declares, with the given local overrides taking
+     * precedence in runs that declare the base. An override matching no
+     * declaration is ignored with a warning. Relative override paths are
+     * resolved from the current directory. Problems are reported through the
      * diagnostic collector: an unreadable report yields an empty value, and
      * invalid fixes are skipped with a warning.
      */
-    public static Optional<Report> load(Path sarifFile, DiagnosticCollector diagnostics) {
+    public static Optional<Report> load(
+        Path sarifFile,
+        Map<String, Path> baseOverrides,
+        DiagnosticCollector diagnostics
+    ) {
         final SarifSchema210 report;
         try {
             report = new SarifSchema210ImportExportSupport().fromFile(sarifFile.toFile());
@@ -113,6 +120,7 @@ public final class SarifFixLoader {
         final var fixes = new ArrayList<CandidateFix>();
         final var digests = new HashMap<Path, String>();
         final var rules = new TreeSet<String>();
+        final var unmatchedOverrides = new TreeSet<>(baseOverrides.keySet());
         for (var run : orEmpty(report.getRuns())) {
             // A JSON array may hold nothing where an object is expected, and
             // there is nothing to load from such an entry. Only the entries
@@ -123,7 +131,8 @@ public final class SarifFixLoader {
                 diagnostics.add(new Warning("Skipping an empty run of the report"));
                 continue;
             }
-            final var bases = loadBases(run, diagnostics);
+            final var bases = loadBases(run, baseOverrides, diagnostics);
+            unmatchedOverrides.removeAll(bases.keySet());
             for (var artifact : orEmpty(run.getArtifacts())) {
                 try {
                     loadArtifactDigest(artifact, bases, digests);
@@ -160,6 +169,11 @@ public final class SarifFixLoader {
                 // providing no fix at all are known too
                 rules.add(ruleId);
             }
+        }
+        for (var id : unmatchedOverrides) {
+            diagnostics.add(
+                new Warning("Ignoring --uri-base: no run declares URI base \"" + id + "\"")
+            );
         }
         return Optional.of(new Report(fixes, digests, rules));
     }
@@ -328,17 +342,22 @@ public final class SarifFixLoader {
      * Resolve the roots a run declares through "originalUriBaseIds", by
      * identifier. A root may itself be expressed relatively to another one,
      * which is followed, up to a depth beyond which the declarations are
-     * considered to refer to each other.
+     * considered to refer to each other. Local overrides replace declared
+     * roots before resolving the bases which depend on them.
      */
-    private static Map<String, Path> loadBases(Run run, DiagnosticCollector diagnostics) {
+    private static Map<String, Path> loadBases(
+        Run run,
+        Map<String, Path> overrides,
+        DiagnosticCollector diagnostics
+    ) {
+        final var result = new HashMap<String, Path>();
         final var declared = run.getOriginalUriBaseIds();
         if (declared == null || declared.getAdditionalProperties() == null) {
-            return Map.of();
+            return result;
         }
         final var entries = declared.getAdditionalProperties();
-        final var result = new HashMap<String, Path>();
         for (var id : entries.keySet()) {
-            final var base = resolveBase(id, entries, 0);
+            final var base = resolveBase(id, entries, overrides, 0);
             if (base == null) {
                 diagnostics.add(
                     new Warning("Ignoring the URI base \"" + id + "\": it cannot be resolved")
@@ -351,7 +370,16 @@ public final class SarifFixLoader {
     }
 
     /** Resolve one declared root, following the one it is relative to if any. */
-    private static Path resolveBase(String id, Map<String, ArtifactLocation> entries, int depth) {
+    private static Path resolveBase(
+        String id,
+        Map<String, ArtifactLocation> entries,
+        Map<String, Path> overrides,
+        int depth
+    ) {
+        final var override = overrides.get(id);
+        if (override != null && entries.containsKey(id)) {
+            return canonical(override);
+        }
         final var location = entries.get(id);
         if (depth > MAX_BASE_DEPTH || location == null || location.getUri() == null) {
             return null;
@@ -361,7 +389,7 @@ public final class SarifFixLoader {
         if (parentId == null) {
             return path.isAbsolute() ? canonical(path) : null;
         }
-        final var parent = resolveBase(parentId, entries, depth + 1);
+        final var parent = resolveBase(parentId, entries, overrides, depth + 1);
         return parent == null ? null : canonical(parent.resolve(path));
     }
 
