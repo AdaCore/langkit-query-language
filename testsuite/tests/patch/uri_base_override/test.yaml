@@ -1,0 +1,4 @@
+driver: patch
+# Repeat overrides, replace an unusable base,
+# ignore unknown IDs, and respect the declarations of each run.
+args: [--uri-base, 'URI_BASE_DIR=local_sources', --uri-base, 'URI_BASE_DIR_D=extra_sources', --uri-base, 'TYPO=local_sources']
