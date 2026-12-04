@@ -1,0 +1,184 @@
+{
+    "version": "2.1.0",
+    "runs": [
+        {
+            "tool": {
+                "driver": {
+                    "name": "LKQL"
+                }
+            },
+            "originalUriBaseIds": {
+                "URI_BASE_DIR": {
+                    "uri": "file://@TEST_DIR@/",
+                    "description": {
+                        "text": "Project directory if one has been used, working directory otherwise"
+                    }
+                }
+            },
+            "artifacts": [
+                {
+                    "location": {
+                        "uri": "main.adb",
+                        "uriBaseId": "URI_BASE_DIR"
+                    },
+                    "hashes": {
+                        "sha-256": "dd232544777e2af6e6054a66b17743314cdb0c200994b3590ae1690c41f91d0f"
+                    }
+                }
+            ],
+            "results": [
+                {
+                    "ruleId": "redundant_null_statements",
+                    "level": "warning",
+                    "message": {
+                        "text": "redundant null statement"
+                    },
+                    "locations": [
+                        {
+                            "physicalLocation": {
+                                "artifactLocation": {
+                                    "uri": "main.adb",
+                                    "uriBaseId": "URI_BASE_DIR"
+                                },
+                                "region": {
+                                    "startLine": 4,
+                                    "startColumn": 4
+                                }
+                            }
+                        }
+                    ],
+                    "suppressions": [
+                        {
+                            "kind": "inSource",
+                            "status": "accepted",
+                            "justification": "Exemption message",
+                            "location": {
+                                "physicalLocation": {
+                                    "artifactLocation": {
+                                        "uri": "main.adb",
+                                        "uriBaseId": "URI_BASE_DIR"
+                                    },
+                                    "region": {
+                                        "startLine": 4,
+                                        "startColumn": 4
+                                    }
+                                }
+                            }
+                        }
+                    ],
+                    "fixes": [
+                        {
+                            "description": {
+                                "text": "Remove the null statement"
+                            },
+                            "artifactChanges": [
+                                {
+                                    "artifactLocation": {
+                                        "uri": "main.adb",
+                                        "uriBaseId": "URI_BASE_DIR"
+                                    },
+                                    "replacements": [
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 4,
+                                                "endLine": 4,
+                                                "endColumn": 19,
+                                                "snippet": {
+                                                    "text": "null;  --## rul"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 20,
+                                                "endLine": 4,
+                                                "endColumn": 23,
+                                                "snippet": {
+                                                    "text": " li"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 24,
+                                                "endLine": 4,
+                                                "endColumn": 32,
+                                                "snippet": {
+                                                    "text": "e off re"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 33,
+                                                "endLine": 4,
+                                                "endColumn": 55,
+                                                "snippet": {
+                                                    "text": "undant_null_statements"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 56,
+                                                "endLine": 4,
+                                                "endColumn": 65,
+                                                "snippet": {
+                                                    "text": "## Exempt"
+                                                }
+                                            },
+                                            "insertedContent": {
+                                                "text": "Ma"
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 66,
+                                                "endLine": 4,
+                                                "endColumn": 67,
+                                                "snippet": {
+                                                    "text": "o"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 4,
+                                                "startColumn": 68,
+                                                "endLine": 4,
+                                                "endColumn": 76,
+                                                "snippet": {
+                                                    "text": " message"
+                                                }
+                                            },
+                                            "insertedContent": {
+                                                "text": ";"
+                                            }
+                                        },
+                                        {
+                                            "deletedRegion": {
+                                                "startLine": 5,
+                                                "startColumn": 1,
+                                                "endLine": 6,
+                                                "endColumn": 1,
+                                                "snippet": {
+                                                    "text": "end Main;\n"
+                                                }
+                                            }
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ]
+}

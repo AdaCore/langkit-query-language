@@ -1,0 +1,13 @@
+No applicable fix in "report.sarif".
+info: Exempted result for rule "redundant_null_statements" at main.adb:4:4 (Exemption message)
+
+
+Resulting files
+===============
+
+== main.adb ==
+procedure Main is
+begin
+   null;
+   null;  --## rule line off redundant_null_statements ## Exemption message
+end Main;
