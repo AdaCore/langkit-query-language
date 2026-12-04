@@ -997,10 +997,16 @@ public final class LktPasses {
                     );
                 case Liblktlang.AnyTypePattern univPattern:
                     yield new UniversalPattern(loc(univPattern));
+                case Liblktlang.StringPattern stringPattern:
+                    yield StringPatternNodeGen.create(
+                        loc(stringPattern),
+                        StringUtils.translateEscapes(stringPattern.pDenotedValue().value)
+                    );
                 case Liblktlang.RegexPattern regexPattern:
-                    var regex = regexPattern.getText();
-                    regex = regex.substring(1, regex.length() - 1);
-                    yield RegexPatternNodeGen.create(loc(regexPattern), regex);
+                    yield RegexPatternNodeGen.create(
+                        loc(regexPattern),
+                        regexPattern.pDenotedValue().value
+                    );
                 case Liblktlang.ParenPattern parenPattern:
                     yield buildPattern(parenPattern.fSubPattern());
                 case Liblktlang.OrPattern orPattern:
