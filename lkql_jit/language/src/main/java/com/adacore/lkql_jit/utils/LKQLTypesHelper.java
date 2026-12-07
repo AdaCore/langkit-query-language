@@ -216,8 +216,8 @@ public final class LKQLTypesHelper {
             return character.toString();
         }
         // If the source is a symbol
-        else if (javaValue instanceof Libadalang.Symbol symbol) {
-            return symbol.text;
+        else if (javaValue instanceof LangkitSupport.SymbolInterface symbol) {
+            return symbol.toString();
         }
         // If the value is a string
         else if (javaValue instanceof String) {

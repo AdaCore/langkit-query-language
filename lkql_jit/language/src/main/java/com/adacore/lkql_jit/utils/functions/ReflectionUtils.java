@@ -6,7 +6,6 @@
 package com.adacore.lkql_jit.utils.functions;
 
 import com.adacore.langkit_support.LangkitSupport;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.LKQLTypeSystemGen;
 import com.adacore.lkql_jit.exceptions.LKQLRuntimeError;
 import com.adacore.lkql_jit.nodes.expressions.Expr;
@@ -25,7 +24,7 @@ import java.util.List;
 public final class ReflectionUtils {
 
     /**
-     * Refine the LKQL argument in a Langkit argument.
+     * Convert an LKQL argument that does not require an analysis context.
      *
      * @param source The source argument to refine.
      * @param type The type that the Langkit library awaits.
@@ -36,22 +35,7 @@ public final class ReflectionUtils {
         // Get the result from the type helper
         Object res = LKQLTypesHelper.fromLKQLValue(source);
 
-        // If the required type is a symbol
-        if (type.equals(Libadalang.Symbol.class)) {
-            String resString;
-            try {
-                resString = LKQLTypeSystemGen.expectString(res);
-            } catch (UnexpectedResultException e) {
-                throw LKQLRuntimeError.wrongType(
-                    LKQLTypesHelper.LKQL_STRING,
-                    LKQLTypesHelper.fromJava(e.getResult()),
-                    argument
-                );
-            }
-            res = Libadalang.Symbol.create(resString);
-        }
-        // If the required type is a unit array
-        else if (LangkitSupport.AnalysisUnit[].class.isAssignableFrom(type)) {
+        if (LangkitSupport.AnalysisUnit[].class.isAssignableFrom(type)) {
             LKQLList resList;
             try {
                 resList = LKQLTypeSystemGen.expectLKQLList(res);
@@ -109,7 +93,27 @@ public final class ReflectionUtils {
             for (int i = 0; i < refinedArgs.length; i++) {
                 LangkitSupport.Reflection.Param currentParam = fieldDescription.params().get(i);
                 if (i < arguments.length) {
-                    refinedArgs[i] = refineArgument(arguments[i], currentParam.type(), args[i]);
+                    var argumentNode = args == null ? null : args[i];
+                    if (
+                        LangkitSupport.SymbolInterface.class.isAssignableFrom(currentParam.type())
+                    ) {
+                        if (!(arguments[i] instanceof String text)) {
+                            throw LKQLRuntimeError.wrongType(
+                                LKQLTypesHelper.LKQL_STRING,
+                                LKQLTypesHelper.fromJava(arguments[i]),
+                                argumentNode
+                            );
+                        }
+                        try (var context = node.getUnit().getContext()) {
+                            refinedArgs[i] = context.createSymbol(text);
+                        }
+                    } else {
+                        refinedArgs[i] = refineArgument(
+                            arguments[i],
+                            currentParam.type(),
+                            argumentNode
+                        );
+                    }
                 } else {
                     if (currentParam.defaultValue().isPresent()) {
                         refinedArgs[i] = currentParam.defaultValue().get();
