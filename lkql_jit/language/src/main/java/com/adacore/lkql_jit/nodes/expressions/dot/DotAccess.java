@@ -153,12 +153,12 @@ public abstract class DotAccess extends BaseDotAccess {
     }
 
     @Specialization
-    protected Object onDynamicAdaNode(final DynamicAdaNode receiver) {
+    protected Object onDynamicNode(final DynamicNode receiver) {
         var res = receiver.getField(this.member.getName());
-        if (res == null && receiver instanceof AdaNodeProxy proxy) {
+        if (res == null && receiver instanceof LangkitNodeProxy proxy) {
             res = this.onNodeUncached(proxy.base);
             if (LKQLTypeSystemGen.isNodeInterface(res)) {
-                return AdaNodeProxy.convertAST(LKQLTypeSystemGen.asNodeInterface(res));
+                return LangkitNodeProxy.convertAST(LKQLTypeSystemGen.asNodeInterface(res));
             }
         }
         return res;

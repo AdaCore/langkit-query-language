@@ -8,7 +8,6 @@ package com.adacore.lkql_jit.nodes.patterns.node_patterns;
 import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.LKQLTypeSystemGen;
 import com.adacore.lkql_jit.nodes.patterns.Pattern;
-import com.adacore.lkql_jit.values.AdaNodeProxy;
 import com.oracle.truffle.api.frame.VirtualFrame;
 import com.oracle.truffle.api.source.SourceSection;
 
@@ -41,13 +40,16 @@ public final class DynamicNodeKindPattern extends Pattern {
 
     @Override
     public boolean executeValue(VirtualFrame frame, Object value) {
-        if (LKQLTypeSystemGen.isDynamicAdaNode(value)) {
+        if (LKQLTypeSystemGen.isDynamicNode(value)) {
             return LKQLContext.get(this)
                 .getTypingContext()
-                .isInstance(LKQLTypeSystemGen.asDynamicAdaNode(value).kind, kindName);
+                .isInstance(LKQLTypeSystemGen.asDynamicNode(value).kind, kindName);
         } else if (LKQLTypeSystemGen.isNodeInterface(value)) {
-            final var dynNode = AdaNodeProxy.convertAST(LKQLTypeSystemGen.asNodeInterface(value));
-            return LKQLContext.get(this).getTypingContext().isInstance(dynNode.kind, kindName);
+            var node = LKQLTypeSystemGen.asNodeInterface(value);
+            if (node.isNone()) return false;
+            return LKQLContext.get(this)
+                .getTypingContext()
+                .isInstance(node.getDescription().className(), kindName);
         }
         return false;
     }

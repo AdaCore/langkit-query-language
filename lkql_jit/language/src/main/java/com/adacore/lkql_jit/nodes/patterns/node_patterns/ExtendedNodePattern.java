@@ -63,8 +63,8 @@ public final class ExtendedNodePattern extends Pattern {
 
                 // Return the success
                 return true;
-            } else if (LKQLTypeSystemGen.isDynamicAdaNode(value)) {
-                var node = LKQLTypeSystemGen.asDynamicAdaNode(value);
+            } else if (LKQLTypeSystemGen.isDynamicNode(value)) {
+                var node = LKQLTypeSystemGen.asDynamicNode(value);
 
                 // Verify all details
                 for (NodePatternDetail detail : this.details) {

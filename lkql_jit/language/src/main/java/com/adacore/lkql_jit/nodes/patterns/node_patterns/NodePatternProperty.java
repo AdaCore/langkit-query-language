@@ -11,8 +11,8 @@ import com.adacore.lkql_jit.exceptions.LKQLRuntimeError;
 import com.adacore.lkql_jit.nodes.expressions.Expr;
 import com.adacore.lkql_jit.nodes.patterns.Pattern;
 import com.adacore.lkql_jit.utils.functions.ReflectionUtils;
-import com.adacore.lkql_jit.values.AdaNodeProxy;
 import com.adacore.lkql_jit.values.LKQLProperty;
+import com.adacore.lkql_jit.values.LangkitNodeProxy;
 import com.oracle.truffle.api.dsl.Cached;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.frame.VirtualFrame;
@@ -101,7 +101,7 @@ public abstract class NodePatternProperty extends NodePatternDetail {
 
     /** Execute the property detail on a dynamic node. */
     @Specialization
-    protected boolean propertyAdaNodeProxy(VirtualFrame frame, AdaNodeProxy node) {
+    protected boolean propertyLangkitNodeProxy(VirtualFrame frame, LangkitNodeProxy node) {
         return this.propertyUncached(frame, node.base);
     }
 

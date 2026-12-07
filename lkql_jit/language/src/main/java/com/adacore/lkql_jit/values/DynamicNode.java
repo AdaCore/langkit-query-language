@@ -11,20 +11,20 @@ import java.util.HashMap;
 
 /**
  * A dynamically typed runtime representation of an AST node used in all nanopasses but the first
- * one (see {@link AdaNodeProxy}).
+ * one (see {@link LangkitNodeProxy}).
  */
-public class DynamicAdaNode extends LKQLValue {
+public class DynamicNode extends LKQLValue {
 
     public final String kind;
-    public final HashMap<String, DynamicAdaNode> children;
+    public final HashMap<String, DynamicNode> children;
     public final HashMap<String, Object> fields;
     public final boolean isList;
 
     /** This constructor is the one used during lowering and should be the default one. */
     @TruffleBoundary
-    public DynamicAdaNode(
+    public DynamicNode(
         String kind,
-        HashMap<String, DynamicAdaNode> children,
+        HashMap<String, DynamicNode> children,
         HashMap<String, Object> fields,
         boolean isList
     ) {
@@ -36,14 +36,14 @@ public class DynamicAdaNode extends LKQLValue {
 
     /** This constructor is used only in the context of a nanopass by a constructor call. */
     @TruffleBoundary
-    public DynamicAdaNode(String kind, Object[] args, String[] argnames) {
+    public DynamicNode(String kind, Object[] args, String[] argnames) {
         this.kind = kind;
         this.children = new HashMap<>();
         this.fields = new HashMap<>();
         for (int i = 0; i < args.length; i++) {
             var arg = args[i];
             var key = argnames[i];
-            if (arg instanceof DynamicAdaNode child) {
+            if (arg instanceof DynamicNode child) {
                 children.put(key, child);
             } else {
                 fields.put(key, arg);

@@ -45,7 +45,7 @@ import java.math.BigInteger;
         LangkitSupport.RewritingContextInterface.class,
         LangkitSupport.RewritingNodeInterface.class,
         LangkitSupport.MemberReferenceInterface.class,
-        DynamicAdaNode.class,
+        DynamicNode.class,
         LKQLNamespace.class,
         LKQLObject.class,
         Nullish.class,

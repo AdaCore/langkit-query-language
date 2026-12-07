@@ -9,7 +9,7 @@ import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.lkql_jit.Constants;
 import com.adacore.lkql_jit.exceptions.LKQLRuntimeError;
 import com.adacore.lkql_jit.nodes.patterns.Pattern;
-import com.adacore.lkql_jit.values.DynamicAdaNode;
+import com.adacore.lkql_jit.values.DynamicNode;
 import com.adacore.lkql_jit.values.LKQLProperty;
 import com.oracle.truffle.api.dsl.Cached;
 import com.oracle.truffle.api.dsl.Specialization;
@@ -80,7 +80,7 @@ public abstract class NodePatternField extends NodePatternDetail {
 
     /** Execute the field detail on a dynamic node. */
     @Specialization
-    protected boolean fieldDynamic(VirtualFrame frame, DynamicAdaNode node) {
+    protected boolean fieldDynamic(VirtualFrame frame, DynamicNode node) {
         return this.expected.executeValue(frame, node.getField(fieldName));
     }
 
