@@ -1058,16 +1058,7 @@ public final class LktPasses {
                         }
                     }
                     case Liblktlang.DestructuringPatternDetail destructuringPatternDetail -> {
-                        final var aliasedField = destructuringPatternDetail
-                            .fDecl()
-                            .fSynName()
-                            .getText();
-                        frames.declareBinding(aliasedField);
-                        patterns[i] = new BindingPattern(
-                            loc(destructuringPatternDetail),
-                            frames.getBinding(aliasedField),
-                            null
-                        );
+                        patterns[i] = buildPattern(destructuringPatternDetail.fExpectedValue());
                         destructuringPatternCount++;
                     }
                     case Liblktlang.PropertyPatternDetail propertyPatternDetail -> {
