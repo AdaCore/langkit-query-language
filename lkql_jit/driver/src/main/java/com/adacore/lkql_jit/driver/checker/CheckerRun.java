@@ -6,11 +6,10 @@
 package com.adacore.lkql_jit.driver.checker;
 
 import com.adacore.langkit_support.LangkitSupport;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.driver.diagnostics.AutoFix;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticCollector;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContext;
-import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContextProvider;
+import com.adacore.lkql_jit.driver.diagnostics.DiagnosticLocationProvider;
 import com.adacore.lkql_jit.driver.diagnostics.Hint;
 import com.adacore.lkql_jit.driver.diagnostics.variants.Error;
 import com.adacore.lkql_jit.driver.diagnostics.variants.RuleViolation;
@@ -56,8 +55,8 @@ public final class CheckerRun {
     /** Whether to skip the partial formatting when generating an auto-fix. */
     private final boolean skipPartialFormatting;
 
-    /** Frontend hook for attaching related locations to a rule violation. */
-    private final Optional<DiagnosticContextProvider> diagnosticContextProvider;
+    /** Frontend hook for locating rule violations and supplying related locations. */
+    private final DiagnosticLocationProvider diagnosticLocationProvider;
 
     // ----- Constructors -----
 
@@ -70,7 +69,7 @@ public final class CheckerRun {
         CheckerTraversal<?> traversal,
         AutoFixMode autoFixMode,
         boolean skipPartialFormatting,
-        Optional<DiagnosticContextProvider> diagnosticContextProvider
+        DiagnosticLocationProvider diagnosticLocationProvider
     ) {
         this.debugMode = debugMode;
         this.ruleInstances = ruleInstances;
@@ -80,7 +79,7 @@ public final class CheckerRun {
         this.traversal = traversal;
         this.autoFixMode = autoFixMode;
         this.skipPartialFormatting = skipPartialFormatting;
-        this.diagnosticContextProvider = diagnosticContextProvider;
+        this.diagnosticLocationProvider = diagnosticLocationProvider;
     }
 
     // ----- Instance methods -----
@@ -142,10 +141,6 @@ public final class CheckerRun {
         }
     }
 
-    private Optional<DiagnosticContext> contextFor(LangkitSupport.NodeInterface node) {
-        return diagnosticContextProvider.flatMap(provider -> provider.contextFor(node));
-    }
-
     /** Run the given rule instances on a traversal step. */
     private void executeInstancesOnStep(
         List<RuleInstance> ruleInstances,
@@ -183,16 +178,8 @@ public final class CheckerRun {
                         // Create the base diagnostic
                         var ruleViolation = new RuleViolation(
                             instance,
-                            SourceSection.from(
-                                switch (step.node()) {
-                                    case Libadalang.BasicDecl decl -> {
-                                        var defName = decl.pDefiningName();
-                                        yield defName.isNone() ? step.node() : defName;
-                                    }
-                                    default -> step.node();
-                                }
-                            ),
-                            diagnosticContextProvider.flatMap(provider -> provider.contextFor(step))
+                            diagnosticLocationProvider.primaryLocation(step.node()),
+                            diagnosticLocationProvider.contextFor(step)
                         );
 
                         // If required, call the auto fixing function
@@ -307,7 +294,7 @@ public final class CheckerRun {
                     switch (resObj.getUncached("loc")) {
                         case LangkitSupport.NodeInterface ni -> {
                             location = SourceSection.from(ni);
-                            diagnosticContext = contextFor(ni);
+                            diagnosticContext = diagnosticLocationProvider.contextFor(ni);
                         }
                         case LangkitSupport.TokenInterface ti -> {
                             location = SourceSection.from(ti);

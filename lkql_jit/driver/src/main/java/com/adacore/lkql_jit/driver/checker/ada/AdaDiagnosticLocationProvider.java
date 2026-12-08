@@ -10,13 +10,28 @@ import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.driver.checker.CheckerTraversal.TraversalStep;
 import com.adacore.lkql_jit.driver.checker.ada.AdaCheckerTraversal.AdaTraversalStep;
 import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContext;
-import com.adacore.lkql_jit.driver.diagnostics.DiagnosticContextProvider;
+import com.adacore.lkql_jit.driver.diagnostics.DiagnosticLocationProvider;
 import com.adacore.lkql_jit.driver.source_support.SourceSection;
 import java.util.Arrays;
 import java.util.Optional;
 
 /** Supplies Ada-specific context for checker diagnostics. */
-public final class AdaDiagnosticContextProvider implements DiagnosticContextProvider {
+public final class AdaDiagnosticLocationProvider implements DiagnosticLocationProvider {
+
+    private final boolean reportInstantiationChain;
+
+    public AdaDiagnosticLocationProvider(boolean reportInstantiationChain) {
+        this.reportInstantiationChain = reportInstantiationChain;
+    }
+
+    @Override
+    public SourceSection primaryLocation(NodeInterface node) {
+        if (node instanceof Libadalang.BasicDecl decl) {
+            var name = decl.pDefiningName();
+            if (!name.isNone()) return SourceSection.from(name);
+        }
+        return DiagnosticLocationProvider.super.primaryLocation(node);
+    }
 
     @Override
     public Optional<DiagnosticContext> contextFor(TraversalStep step) {
@@ -28,7 +43,7 @@ public final class AdaDiagnosticContextProvider implements DiagnosticContextProv
 
     @Override
     public Optional<DiagnosticContext> contextFor(NodeInterface node) {
-        if (node instanceof Libadalang.AdaNode adaNode) {
+        if (reportInstantiationChain && node instanceof Libadalang.AdaNode adaNode) {
             // Libadalang lists the innermost instantiation first. Report the locations from
             // the outermost instantiation down to the one containing this node.
             var locations = Arrays.stream(adaNode.pGenericInstantiations())
