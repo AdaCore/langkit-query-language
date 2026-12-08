@@ -1,0 +1,8 @@
+root: source mode=GENERAL
+left: source mode=GENERAL
+leaf: source mode=GENERAL
+right: source mode=GENERAL
+Node identities and order preserved: true
+Traversal exhausted: true
+NONE traversal exhausted: true
+Deep tree nodes visited: 10000
