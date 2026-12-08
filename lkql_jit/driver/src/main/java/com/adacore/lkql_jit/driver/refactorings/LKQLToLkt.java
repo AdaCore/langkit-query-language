@@ -757,7 +757,7 @@ public class LKQLToLkt implements TreeBasedRefactoring {
         final var selector = refactorNode(nps.fCall().fSelectorCall());
         final var subPattern = refactorNode(nps.fPattern());
 
-        final var matcher = Pattern.compile("(\\w+)(\\((.*)\\))?").matcher(selector);
+        final var matcher = Pattern.compile("([A-Za-z0-9_.]+)(\\((.*)\\))?").matcher(selector);
         matcher.matches();
         final var selectorName = matcher.group(1);
         final var selectorArgs = matcher.group(3);

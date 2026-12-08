@@ -3,3 +3,5 @@ select some_name @ Body(
     p_prop(): True,
     any children: ForLoopStmt(all parent: AdaNode)
 ) when a or b and predicate(x)
+
+other is SomePattern(any dotted.name(args): SubPattern(all other.dotted.name: null))
