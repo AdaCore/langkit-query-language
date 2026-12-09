@@ -1,7 +1,11 @@
 # ----- Type declarations -----
 
 # TODO: remove useless declarations (langkit#1029)
+# These declarations are all needed in some way by the internals of the
+# typechecker. They are theoretically not needed to typecheck LKQL
+# correctly.
 @builtin generic[T] trait BasicTrait {}
+@builtin generic[T] trait Node {}
 @builtin @covariant generic[N] struct Entity {}
 
 @open enum Bool { case false, true }
@@ -82,7 +86,7 @@ generic[T] struct Set {
 
 @builtin
 struct AnalysisUnit {
-    root: Node
+    root: BaseNode
     name: String
     tokens: List[Token]
     text: String
@@ -103,16 +107,16 @@ class RewritingContext {
     ): RewritingNode
 }
 
-@builtin class Node {
+@builtin class BaseNode {
     @builtin @property fun token_start(): Token
     @builtin @property fun token_end(): Token
     @builtin @property fun text(): String
-    @builtin @property fun parent(): Node
-    @builtin fun parents(include_self: Bool = true): List[Node]
-    @builtin @property fun children(): List[Node]
+    @builtin @property fun parent(): BaseNode
+    @builtin fun parents(include_self: Bool = true): List[BaseNode]
+    @builtin @property fun children(): List[BaseNode]
     @builtin @property fun children_count(): Int
-    @builtin fun previous_sibling(): Node
-    @builtin fun next_sibling(): Node
+    @builtin fun previous_sibling(): BaseNode
+    @builtin fun next_sibling(): BaseNode
 }
 
 @builtin class RewritingNode {}
@@ -144,9 +148,9 @@ struct Pair {
 }
 
 |" Yields all the descendants of the given node (including itself)
-fun subtree(this: Node): Stream[Node] =
+fun subtree(this: BaseNode): Stream[BaseNode] =
     match this {
-        case Node => this :: this.children.flat_map(subtree)
+        case BaseNode => this :: this.children.flat_map(subtree)
         case _ => nil()
     }
 
@@ -200,40 +204,40 @@ fun unfold_check_cycles(fn: (In) -> Rec[In, Out], p: (Int) -> Bool, nxt: List[In
 # is where we put all global definitions that must be accessible in every context
 
 |" Yields all the descendants of the given node
-fun children(this: Node, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[Node] =
+fun children(this: BaseNode, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[BaseNode] =
     unfold(children_body, make_depth_predicate(depth, min_depth, max_depth), [this], 1)
 
-fun children_body(this: Node): Rec[Node, Node] = match this {
-    case Node => Rec(this.children, this.children)
+fun children_body(this: BaseNode): Rec[BaseNode, BaseNode] = match this {
+    case BaseNode => Rec(this.children, this.children)
     case _ => Rec([], [])
 }
 
 
 |" Yields all the next siblings of the given node
-fun next_siblings(this: Node, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[Node] =
+fun next_siblings(this: BaseNode, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[BaseNode] =
     unfold(next_siblings_body, make_depth_predicate(depth, min_depth, max_depth), [this], 1)
 
-fun next_siblings_body(this: Node): Rec[Node, Node] = match this {
-    case Node => Rec(non_null(this.next_sibling()), non_null(this.next_sibling()))
+fun next_siblings_body(this: BaseNode): Rec[BaseNode, BaseNode] = match this {
+    case BaseNode => Rec(non_null(this.next_sibling()), non_null(this.next_sibling()))
     case _ => Rec([], [])
 }
 
 
 |" Yields all the enclosing parents of the given node
-fun parent(this: Node, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[Node] =
+fun parent(this: BaseNode, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[BaseNode] =
     unfold(parent_body, make_depth_predicate(depth, min_depth, max_depth), [this], 1)
 
-fun parent_body(this: Node): Rec[Node, Node] = match this {
-    case Node => Rec(non_null(this.parent), non_null(this.parent))
+fun parent_body(this: BaseNode): Rec[BaseNode, BaseNode] = match this {
+    case BaseNode => Rec(non_null(this.parent), non_null(this.parent))
     case _ => Rec([], [])
 }
 
 
 |" Yields all the previous siblings of the given node
-fun prev_siblings(this: Node, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[Node] =
+fun prev_siblings(this: BaseNode, depth: Int = -1, min_depth: Int = -1, max_depth: Int = -1): Stream[BaseNode] =
     unfold(prev_siblings_body, make_depth_predicate(depth, min_depth, max_depth), [this], 1)
 
-fun prev_siblings_body(this: Node): Rec[Node, Node] = match this {
-    case Node => Rec(non_null(this.previous_sibling()), non_null(this.previous_sibling()))
+fun prev_siblings_body(this: BaseNode): Rec[BaseNode, BaseNode] = match this {
+    case BaseNode => Rec(non_null(this.previous_sibling()), non_null(this.previous_sibling()))
     case _ => Rec([], [])
 }

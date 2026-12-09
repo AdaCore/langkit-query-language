@@ -2,7 +2,7 @@
 
 from libadalang import *
 
-val obj: Node = (from all_nodes match ObjectDecl).head
+val obj: BaseNode = (from all_nodes match ObjectDecl).head
 
 val valid_cast_1: AdaNode = obj.as[AdaNode]
 val _ = print(valid_cast_1)
