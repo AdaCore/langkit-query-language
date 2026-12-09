@@ -71,6 +71,7 @@ public class LKQLToLkt implements TreeBasedRefactoring {
             case Liblkqllang.Indexing indexing -> refactorIndexing(indexing);
             case Liblkqllang.Tuple tuple -> refactorTuple(tuple);
             case Liblkqllang.TuplePattern tuplePattern -> refactorTuplePattern(tuplePattern);
+            case Liblkqllang.RegexPattern regexPattern -> refactorRegexPattern(regexPattern);
             case Liblkqllang.ConstructorCall consCall -> refactorConstructorCall(consCall);
             case Liblkqllang.ObjectLiteral objLit -> refactorObjectLiteral(objLit);
             case Liblkqllang.CondExpr condExpr -> refactorGeneric(condExpr) +
@@ -892,5 +893,13 @@ public class LKQLToLkt implements TreeBasedRefactoring {
         );
         s += "flat_map(id)";
         return s;
+    }
+
+    /*
+     * "<strlit>"
+     * p"<strlit>"
+     */
+    private String refactorRegexPattern(Liblkqllang.RegexPattern regexPattern) {
+        return "p" + regexPattern.getText();
     }
 }

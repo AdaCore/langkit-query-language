@@ -537,7 +537,7 @@ fun find_comment(token : Token, name : String) : Bool =
     then
         token.text.ends_with(name) and
         match token.text.substring(1, token.text.length - name.length) {
-            case "^-- *$" => true
+            case p"^-- *$" => true
             case _        => false
         }
     else
@@ -546,7 +546,7 @@ fun find_comment(token : Token, name : String) : Bool =
 |" Return the index of the first non blank character of s, starting at ind
 fun first_non_blank(s : String, ind : Int=1) : Int =
     match s.substring(ind, ind) {
-        case "[ \t]" => first_non_blank(s, ind + 1)
+        case p"[ \t]" => first_non_blank(s, ind + 1)
         case _       => ind
     }
 

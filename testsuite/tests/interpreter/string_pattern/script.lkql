@@ -1,0 +1,14 @@
+# lkql version: 2
+
+val _ = print("hello world" is "hello")
+val _ = print("hello world" is "hello world")
+val _ = print("hello world" is p"hello")
+
+val _ = print("hello world" is "")
+val _ = print("hello world" is p"")
+
+val _ = print(
+    |" multi
+    |" line
+    is "multi\nline"
+)

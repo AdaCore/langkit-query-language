@@ -1,0 +1,2 @@
+driver: 'interpreter'
+lkt_refactor: False # this is already an LKQL_V2 test
