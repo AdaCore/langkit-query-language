@@ -61,7 +61,7 @@ public class RunPass extends LKQLNode {
             units[i] = LangkitNodeProxy.convertAST(roots[i]);
         }
 
-        ctx.setTypingContext(Hierarchy.initial());
+        ctx.setTypingContext(Hierarchy.initial(ctx.getTargetLibrary()));
 
         do {
             final var pass = callChain.poll();

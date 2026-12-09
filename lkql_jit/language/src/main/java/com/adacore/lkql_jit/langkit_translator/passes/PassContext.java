@@ -5,7 +5,7 @@
 
 package com.adacore.lkql_jit.langkit_translator.passes;
 
-import com.adacore.libadalang.Libadalang;
+import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.lkql_jit.exceptions.LKQLEngineException;
 import com.adacore.lkql_jit.nodes.pass.AddBlock;
 import com.adacore.lkql_jit.nodes.pass.DelBlock;
@@ -28,9 +28,9 @@ public class PassContext {
         this.env = new HashMap<>();
     }
 
-    public static PassContext initial() {
+    public static PassContext initial(LangkitSupport.Reflection.Library targetLibrary) {
         PassContext ctx = new PassContext();
-        Libadalang.NODE_DESCRIPTION_MAP.forEach((k, v) -> ctx.addClass(k, List.of(v.fields())));
+        targetLibrary.nodeMap().forEach((k, v) -> ctx.addClass(k, List.of(v.fields())));
         return ctx;
     }
 

@@ -46,6 +46,9 @@ public final class LKQLContext {
 
     // ----- Ada project attributes -----
 
+    /** Metadata for the language whose sources are analyzed by LKQL scripts. */
+    private final LangkitSupport.Reflection.Library targetLibrary = Libadalang.getDescription();
+
     /** The analysis context used to parse sources. */
     private LangkitSupport.AnalysisContextInterface analysisContext;
 
@@ -153,6 +156,10 @@ public final class LKQLContext {
 
     public TruffleLanguage.Env getEnv() {
         return this.env;
+    }
+
+    public LangkitSupport.Reflection.Library getTargetLibrary() {
+        return targetLibrary;
     }
 
     public GlobalScope getGlobal() {

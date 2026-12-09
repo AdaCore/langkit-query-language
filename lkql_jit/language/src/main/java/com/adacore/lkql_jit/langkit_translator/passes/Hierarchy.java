@@ -5,8 +5,7 @@
 
 package com.adacore.lkql_jit.langkit_translator.passes;
 
-import com.adacore.libadalang.Libadalang;
-import com.adacore.libadalang.Libadalang.AdaNode;
+import com.adacore.langkit_support.LangkitSupport;
 import com.oracle.truffle.api.CompilerDirectives.TruffleBoundary;
 import java.util.*;
 
@@ -76,31 +75,25 @@ public class Hierarchy {
         this.classNamesToIndex = index;
     }
 
-    /** Computes a hierarchy of currently available classes in the Lkt bindings. */
-    @SuppressWarnings("unchecked")
+    /** Compute the initial hierarchy from the target language's node descriptions. */
     @TruffleBoundary
-    public static Hierarchy initial() {
-        // Collect all inital classes
-        final Class<? extends AdaNode>[] initialClasses = Libadalang.NODE_DESCRIPTION_MAP.values()
-            .stream()
-            .map(e -> e.clazz())
-            .toArray(Class[]::new);
-
-        final int size = initialClasses.length;
+    public static Hierarchy initial(LangkitSupport.Reflection.Library targetLibrary) {
+        final var nodes = List.copyOf(targetLibrary.nodeMap().values());
+        final int size = nodes.size();
 
         // Compute X ≤ Y matrix
         final boolean[] matrix = new boolean[size * size];
 
         for (int i = 0; i < size; i++) {
             for (int j = 0; j < size; j++) {
-                matrix[i * size + j] = initialClasses[j].isAssignableFrom(initialClasses[i]);
+                matrix[i * size + j] = nodes.get(j).clazz().isAssignableFrom(nodes.get(i).clazz());
             }
         }
 
         // Assign an integer in 0..<N to each class
         final HashMap<String, Integer> index = new HashMap<>(size);
         for (int i = 0; i < size; i++) {
-            index.put(initialClasses[i].getSimpleName(), i);
+            index.put(nodes.get(i).className(), i);
         }
 
         final var res = new Hierarchy();
