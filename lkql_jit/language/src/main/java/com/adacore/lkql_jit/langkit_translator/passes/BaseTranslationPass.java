@@ -6,7 +6,7 @@
 package com.adacore.lkql_jit.langkit_translator.passes;
 
 import com.adacore.langkit_support.LangkitSupport;
-import com.adacore.libadalang.Libadalang;
+import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.built_ins.AllBuiltIns;
 import com.adacore.lkql_jit.exceptions.LKQLStaticErrors;
 import com.adacore.lkql_jit.langkit_translator.passes.framing_utils.ScriptFrames;
@@ -37,6 +37,8 @@ public class BaseTranslationPass {
     /** Collector used to register all errors that occur during the translation phase. */
     protected final LKQLStaticErrors errors;
 
+    private final LangkitSupport.Reflection.Library targetLibrary;
+
     // ----- Constructors -----
 
     /**
@@ -50,6 +52,7 @@ public class BaseTranslationPass {
         this.source = source;
         this.frames = frames;
         this.errors = errors;
+        this.targetLibrary = LKQLContext.get(null).getTargetLibrary();
     }
 
     // ----- Instance methods -----
@@ -135,7 +138,7 @@ public class BaseTranslationPass {
     ) {
         final var text = nodeKindId.getText();
         if (text.equals("BaseNode")) return null;
-        final var description = Libadalang.NODE_DESCRIPTION_MAP.get(text);
+        final var description = targetLibrary.nodeMap().get(text);
         if (description == null) {
             errors.invalidKindName(loc(nodeKindId));
             return null;

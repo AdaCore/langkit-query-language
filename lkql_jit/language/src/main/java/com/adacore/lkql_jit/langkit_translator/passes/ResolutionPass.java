@@ -5,6 +5,7 @@
 
 package com.adacore.lkql_jit.langkit_translator.passes;
 
+import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.exceptions.LKQLStaticErrors;
 import com.adacore.lkql_jit.nodes.declarations.FunctionDeclaration;
 import com.adacore.lkql_jit.nodes.expressions.DynamicConstructorCall;
@@ -55,7 +56,8 @@ public final class ResolutionPass {
             .map(e -> slotMap.get(e.getSlot()))
             .toList();
 
-        for (PassExpr pass : called) checkRewritingPass(pass, PassContext.initial());
+        var targetLibrary = LKQLContext.get(null).getTargetLibrary();
+        for (PassExpr pass : called) checkRewritingPass(pass, PassContext.initial(targetLibrary));
     }
 
     /**
