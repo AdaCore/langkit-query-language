@@ -6,12 +6,13 @@
 package com.adacore.lkql_jit.utils;
 
 import com.adacore.langkit_support.LangkitSupport;
-import com.adacore.libadalang.Libadalang;
 import com.adacore.lkql_jit.LKQLTypeSystemGen;
+import com.adacore.lkql_jit.exceptions.LKQLRuntimeError;
 import com.adacore.lkql_jit.values.LKQLNull;
 import com.adacore.lkql_jit.values.LKQLObject;
 import com.adacore.lkql_jit.values.lists.LKQLArrayList;
 import com.oracle.truffle.api.CompilerDirectives;
+import com.oracle.truffle.api.nodes.Node;
 import java.math.BigInteger;
 
 /** This class contains all helper values to manipulate LKQL types. */
@@ -192,9 +193,9 @@ public final class LKQLTypesHelper {
         }
     }
 
-    /** Convert a Java value to an LKQL value. */
+    /** Convert a property result, reporting unsupported values at the call site. */
     @CompilerDirectives.TruffleBoundary
-    public static Object toLKQLValue(Object javaValue) {
+    public static Object toLKQLValue(Object javaValue, Node caller) {
         // If the source is a boolean
         if (javaValue instanceof Boolean bool) {
             return bool;
@@ -235,12 +236,12 @@ public final class LKQLTypesHelper {
         else if (javaValue instanceof LangkitSupport.AnalysisUnit) {
             return javaValue;
         }
-        // If the source is an array from libadalang
+        // If the source is an array
         else if (javaValue instanceof Object[] array) {
             Object[] res = new Object[array.length];
             int i = 0;
             for (Object obj : array) {
-                res[i] = toLKQLValue(obj);
+                res[i] = toLKQLValue(obj, caller);
                 i++;
             }
             return new LKQLArrayList(res);
@@ -249,36 +250,25 @@ public final class LKQLTypesHelper {
         else if (javaValue instanceof Enum<?>) {
             return javaValue.toString().toLowerCase();
         }
-        // If the source is an aspect structure
-        else if (javaValue instanceof Libadalang.Aspect aspect) {
-            String[] keys = { "exists", "inherited", "node", "value" };
-            Object[] values = {
-                aspect.exists,
-                aspect.inherited,
-                aspect.node.isNone() ? LKQLNull.INSTANCE : aspect.node,
-                aspect.value.isNone() ? LKQLNull.INSTANCE : aspect.value,
-            };
+        // Public structs become LKQL objects with fields in declaration order.
+        else if (
+            javaValue instanceof LangkitSupport.StructInterface struct &&
+            struct.getDescription().isPublic()
+        ) {
+            var fields = struct.getDescription().fields();
+            var keys = new String[fields.size()];
+            var values = new Object[fields.size()];
+            for (int i = 0; i < fields.size(); i++) {
+                var field = fields.get(i);
+                keys[i] = field.name();
+                values[i] = toLKQLValue(field.read(struct), caller);
+            }
             return LKQLObject.createUncached(keys, values);
         }
-        // If the source is a reference result structure
-        else if (javaValue instanceof Libadalang.RefResult refResultStruct) {
-            String[] keys = { "kind", "ref" };
-            Object[] values = {
-                toLKQLValue(refResultStruct.kind),
-                refResultStruct.ref.isNone() ? LKQLNull.INSTANCE : refResultStruct.ref,
-            };
-            return LKQLObject.createUncached(keys, values);
-        }
-        // If the source is a parameter-actual structure
-        else if (javaValue instanceof Libadalang.ParamActual paramActual) {
-            String[] keys = { "actual", "param" };
-            Object[] values = { paramActual.actual, paramActual.param };
-            return LKQLObject.createUncached(keys, values);
-        }
-        // Else, return null as an invalid result
-        else {
-            return null;
-        }
+        throw LKQLRuntimeError.unsupportedType(
+            javaValue == null ? Void.class : javaValue.getClass(),
+            caller
+        );
     }
 
     /** Get a Java value from an LKQL value. */

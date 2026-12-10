@@ -129,14 +129,7 @@ public final class ReflectionUtils {
 
             // Call the method and check the result is valid
             var raw = fieldDescription.javaMethod().invoke(node, refinedArgs);
-            var res = LKQLTypesHelper.toLKQLValue(raw);
-            if (res == null) {
-                throw LKQLRuntimeError.unsupportedType(
-                    raw == null ? Void.class : raw.getClass(),
-                    caller
-                );
-            }
-            return res;
+            return LKQLTypesHelper.toLKQLValue(raw, caller);
         } catch (IllegalArgumentException e) {
             // Explore the argument types
             for (int i = 0; i < refinedArgs.length; i++) {
