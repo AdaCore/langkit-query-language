@@ -14,7 +14,6 @@ import com.adacore.lkql_jit.values.lists.LKQLArrayList;
 import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.nodes.Node;
 import java.math.BigInteger;
-import java.util.Comparator;
 
 /** This class contains all helper values to manipulate LKQL types. */
 public final class LKQLTypesHelper {
@@ -251,17 +250,12 @@ public final class LKQLTypesHelper {
         else if (javaValue instanceof Enum<?>) {
             return javaValue.toString().toLowerCase();
         }
-        // Public structs become LKQL objects with fields in alphabetical order.
+        // Public structs become LKQL objects with fields in declaration order.
         else if (
             javaValue instanceof LangkitSupport.StructInterface struct &&
             struct.getDescription().isPublic()
         ) {
-            var fields = struct
-                .getDescription()
-                .fields()
-                .stream()
-                .sorted(Comparator.comparing(LangkitSupport.Reflection.StructField::name))
-                .toList();
+            var fields = struct.getDescription().fields();
             var keys = new String[fields.size()];
             var values = new Object[fields.size()];
             for (int i = 0; i < fields.size(); i++) {
