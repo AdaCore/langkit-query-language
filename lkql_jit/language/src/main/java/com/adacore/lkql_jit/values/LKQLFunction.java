@@ -5,12 +5,16 @@
 
 package com.adacore.lkql_jit.values;
 
+import com.adacore.liblktlang.Liblktlang.TypeRef;
 import com.adacore.lkql_jit.Constants;
+import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.runtime.Closure;
 import com.adacore.lkql_jit.utils.functions.ObjectUtils;
+import com.adacore.lkql_jit.utils.functions.SourceSectionUtils;
 import com.adacore.lkql_jit.values.interop.LKQLAnnotation;
 import com.adacore.lkql_jit.values.interop.LKQLCallable;
 import com.oracle.truffle.api.CallTarget;
+import com.oracle.truffle.api.CompilerDirectives;
 import com.oracle.truffle.api.dsl.Cached;
 import com.oracle.truffle.api.dsl.Specialization;
 import com.oracle.truffle.api.interop.InteropLibrary;
@@ -38,6 +42,9 @@ public class LKQLFunction extends LKQLCallable {
     /** The node representing the body of the function. */
     public final Node body;
 
+    /** References to the param declarations, useful for instrumentation. */
+    public final TypeRef[] parameterRefs;
+
     // ----- Constructors -----
 
     /**
@@ -57,6 +64,7 @@ public class LKQLFunction extends LKQLCallable {
         final String documentation,
         final String[] parameterNames,
         final String[] parameterTypes,
+        final TypeRef[] parameterRefs,
         final Node[] parameterDefaultValues,
         final Node body,
         final LKQLAnnotation[] annotations
@@ -73,6 +81,31 @@ public class LKQLFunction extends LKQLCallable {
         this.rootNode = rootNode;
         this.closure = closure;
         this.body = body;
+        this.parameterRefs = parameterRefs;
+    }
+
+    /* Default arg wrapper */
+    public LKQLFunction(
+        final RootNode rootNode,
+        final Closure closure,
+        final String documentation,
+        final String[] parameterNames,
+        final String[] parameterTypes,
+        final Node[] parameterDefaultValues,
+        final Node body,
+        final LKQLAnnotation[] annotations
+    ) {
+        this(
+            rootNode,
+            closure,
+            documentation,
+            parameterNames,
+            parameterTypes,
+            new TypeRef[parameterTypes.length],
+            parameterDefaultValues,
+            body,
+            annotations
+        );
     }
 
     // ----- Instance methods -----
@@ -105,6 +138,32 @@ public class LKQLFunction extends LKQLCallable {
         return closure != Closure.EMPTY;
     }
 
+    @CompilerDirectives.TruffleBoundary
+    private void observeArgs(Object[] args) {
+        final var ctx = LKQLContext.get(null);
+        if (ctx.getOptions().typesLogFile().isEmpty()) return;
+
+        final var sourceSection = rootNode.getEncapsulatingSourceSection();
+        if (sourceSection == null) return;
+
+        final var source = sourceSection.getSource();
+        final var log = ctx.typesLog;
+
+        final var offset = hasClosure() ? 1 : 0;
+
+        for (int i = 0; i < parameterRefs.length; i++) {
+            final var arg = args[i + offset];
+            final var ref = parameterRefs[i];
+            if (arg != null && ref != null && ref.getText().equals("Any")) {
+                final var target = SourceSectionUtils.createSection(
+                    ref.getSourceLocationRange(),
+                    source
+                );
+                log.observe(target, arg);
+            }
+        }
+    }
+
     // ----- Value methods -----
 
     /** Inner class for the function execution. */
@@ -121,6 +180,7 @@ public class LKQLFunction extends LKQLCallable {
             final Object[] arguments,
             @Cached("create(function.getCallTarget())") DirectCallNode directCallNode
         ) {
+            function.observeArgs(arguments);
             return directCallNode.call(arguments);
         }
 
@@ -131,6 +191,7 @@ public class LKQLFunction extends LKQLCallable {
             final Object[] arguments,
             @Cached IndirectCallNode indirectCallNode
         ) {
+            function.observeArgs(arguments);
             return indirectCallNode.call(function.getCallTarget(), arguments);
         }
     }

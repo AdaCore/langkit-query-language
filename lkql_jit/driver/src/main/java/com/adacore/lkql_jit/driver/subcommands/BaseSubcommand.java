@@ -76,6 +76,12 @@ public abstract class BaseSubcommand extends AbstractLanguageLauncher implements
         public LKQLOptions.TypecheckingMode typecheckingMode = LKQLOptions.TypecheckingMode.WARN;
 
         @CommandLine.Option(
+            names = { "--types-log" },
+            description = "File where the observed runtime types will be logged"
+        )
+        public String typesLogFile;
+
+        @CommandLine.Option(
             names = { "-v", "--verbosity" },
             description = "Level from which to show diagnostics (default is WARNING)." +
                 "%nPossible values: ${COMPLETION-CANDIDATES}"
@@ -86,7 +92,8 @@ public abstract class BaseSubcommand extends AbstractLanguageLauncher implements
             optionsBuilder
                 .charset(charset)
                 .missingFileIsError(missingFileIsError)
-                .typecheckingMode(typecheckingMode);
+                .typecheckingMode(typecheckingMode)
+                .typesLogFile(typesLogFile);
         }
     }
 

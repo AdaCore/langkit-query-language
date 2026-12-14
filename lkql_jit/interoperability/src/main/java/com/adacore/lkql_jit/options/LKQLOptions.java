@@ -22,6 +22,7 @@ import org.json.JSONObject;
  * @param missingFileIsError If a file is missing from the analysis, whether to consider this event
  *                           as an error.
  * @param typecheckingMode Mode to apply when running the type checker.
+ * @param typesLogFile File path in which to write observed runtime types.
  * @param additionalProjectPaths Directories to search GPR projects in.
  * @param autoconf Autoconf option to forward to GPR2.
  * @param configFile Config file to forward to GPR2.
@@ -51,6 +52,7 @@ public record LKQLOptions(
     List<String> additionalLkqlPaths,
     boolean missingFileIsError,
     TypecheckingMode typecheckingMode,
+    Optional<String> typesLogFile,
 
     // GPR options
     List<String> additionalProjectPaths,
@@ -154,6 +156,7 @@ public record LKQLOptions(
                 .toList(),
             jsonLKQLOptions.getBoolean("missingFileIsError"),
             jsonLKQLOptions.getEnum(TypecheckingMode.class, "typecheckingMode"),
+            Optional.ofNullable(jsonLKQLOptions.optString("typesLogFile", null)),
             // GPR options
             jsonLKQLOptions
                 .getJSONArray("additionalProjectPaths")
@@ -208,6 +211,7 @@ public record LKQLOptions(
             .put("additionalLkqlPaths", new JSONArray(additionalLkqlPaths))
             .put("missingFileIsError", missingFileIsError)
             .put("typecheckingMode", typecheckingMode)
+            .put("typesLogFile", typesLogFile.orElse(null))
             .put("additionalProjectPaths", new JSONArray(additionalProjectPaths))
             .put("autoconf", autoconf.orElse(null))
             .put("configFile", configFile.orElse(null))
@@ -243,6 +247,7 @@ public record LKQLOptions(
         private List<String> additionalLkqlPaths = new ArrayList<>();
         private boolean missingFileIsError = false;
         private TypecheckingMode typecheckingMode = TypecheckingMode.WARN;
+        private Optional<String> typesLogFile = Optional.empty();
 
         // GPR options
         private List<String> additionalProjectPaths = new ArrayList<>();
@@ -301,6 +306,11 @@ public record LKQLOptions(
 
         public Builder typecheckingMode(TypecheckingMode mode) {
             typecheckingMode = mode;
+            return this;
+        }
+
+        public Builder typesLogFile(String logFile) {
+            typesLogFile = Optional.ofNullable(logFile);
             return this;
         }
 
@@ -411,6 +421,7 @@ public record LKQLOptions(
                 additionalLkqlPaths,
                 missingFileIsError,
                 typecheckingMode,
+                typesLogFile,
                 additionalProjectPaths,
                 autoconf,
                 configFile,

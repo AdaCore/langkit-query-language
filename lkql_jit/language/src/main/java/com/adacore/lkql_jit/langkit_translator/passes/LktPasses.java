@@ -9,6 +9,7 @@ import static com.adacore.liblktlang.Liblktlang.*;
 
 import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.liblktlang.Liblktlang;
+import com.adacore.liblktlang.Liblktlang.TypeRef;
 import com.adacore.lkql_jit.Constants;
 import com.adacore.lkql_jit.LKQLContext;
 import com.adacore.lkql_jit.exceptions.LKQLEngineException;
@@ -52,6 +53,7 @@ import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodeKindPattern;
 import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodePatternDetail;
 import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodePatternFieldNodeGen;
 import com.adacore.lkql_jit.nodes.patterns.node_patterns.NodePatternPropertyNodeGen;
+import com.adacore.lkql_jit.nodes.utils.TypeObserverNodeGen;
 import com.adacore.lkql_jit.options.LKQLOptions;
 import com.adacore.lkql_jit.utils.functions.SourceSectionUtils;
 import com.adacore.lkql_jit.utils.functions.StringUtils;
@@ -310,30 +312,40 @@ public final class LktPasses {
 
             var paramNames = new String[params.getChildrenCount()];
             var paramTypes = new String[paramNames.length];
+            var paramRefs = new TypeRef[paramNames.length];
             var defaultVals = new Expr[paramNames.length];
 
             for (int i = 0; i < params.getChildrenCount(); i++) {
                 String paramName;
-                String paramType;
+                TypeRef paramRef;
                 Liblktlang.Expr defaultValue;
                 switch (params.getChild(i)) {
                     case FunParamDecl funParamDecl -> {
                         paramName = funParamDecl.fSynName().getText();
-                        paramType = funParamDecl.fDeclType().getText();
+                        paramRef = funParamDecl.fDeclType();
                         defaultValue = funParamDecl.fDefaultVal();
                     }
                     case LambdaParamDecl lambdaParamDecl -> {
                         paramName = lambdaParamDecl.fSynName().getText();
-                        paramType = lambdaParamDecl.fDeclType().getText();
+                        paramRef = lambdaParamDecl.fDeclType();
                         defaultValue = lambdaParamDecl.fDefaultVal();
                     }
                     default -> throw LKQLEngineException.shouldNotReachHere();
                 }
                 paramNames[i] = paramName;
-                paramTypes[i] = paramType;
+                paramTypes[i] = paramRef.getText();
+                paramRefs[i] = paramRef;
                 defaultVals[i] = defaultValue.isNone() ? null : buildExpr(defaultValue);
             }
-            final var body = buildExpr(functionBody);
+
+            var body = buildExpr(functionBody);
+            if (
+                LKQLContext.get(null).getOptions().typesLogFile().isPresent() &&
+                function instanceof Liblktlang.FunDecl funDecl &&
+                funDecl.fReturnType().getText().equals("Any")
+            ) {
+                body = TypeObserverNodeGen.create(loc(funDecl), loc(funDecl.fReturnType()), body);
+            }
 
             final FunExpr res = new FunExpr(
                 loc(functionBody),
@@ -341,6 +353,7 @@ public final class LktPasses {
                 this.frames.getClosureDescriptor(),
                 paramNames,
                 paramTypes,
+                paramRefs,
                 defaultVals,
                 doc == null || doc.isNone() ? "" : doc.pDenotedValue().value.trim(),
                 body,
@@ -609,6 +622,7 @@ public final class LktPasses {
                             frames.getClosureDescriptor(),
                             params,
                             types,
+                            new TypeRef[types.length],
                             defaultVals,
                             doc.isNone() ? "" : doc.pDenotedValue().value.trim(),
                             body,

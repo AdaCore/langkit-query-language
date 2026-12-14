@@ -1,0 +1,14 @@
+a.lkql:1:1:1:1 Int
+a.lkql:2:2:2:2 Int
+a.lkql:3:3:3:3 Error
+a.lkql:4:4:4:4 Error
+b.lkql:5:5:5:5 List[Int]
+b.lkql:6:6:6:6 Error
+b.lkql:7:7:7:7 Rec[Int,Error]
+b.lkql:8:8:8:8 Pair[Int,Error]
+c.lkql:0:0:0:0 AdaNode
+c.lkql:1:1:1:1 Expr
+d.lkql:0:0:0:0 Pair[Int,Rec[String,Bool]]
+d.lkql:1:1:1:1 Pair[Int,Rec[Pair[String,Bool],AdaNode]]
+d.lkql:2:2:2:2 Pair[Rec[Int,String],Pair[Bool,AdaNode]]
+d.lkql:3:3:3:3 Pair[Rec[Int,Pair[String,Bool]],AdaNode]

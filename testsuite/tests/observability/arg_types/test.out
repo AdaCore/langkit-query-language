@@ -1,0 +1,4 @@
+<working-dir>/script.lkql:11:18:11:20 Int
+<working-dir>/script.lkql:14:22:14:24 List[Int]
+<working-dir>/script.lkql:19:19:19:21 Int
+<working-dir>/script.lkql:26:20:26:22 Error

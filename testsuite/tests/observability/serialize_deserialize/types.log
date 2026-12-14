@@ -1,0 +1,24 @@
+a.lkql:1:1:1:1 Int
+a.lkql:1:1:1:1 Int
+a.lkql:2:2:2:2 Int
+a.lkql:2:2:2:2 Any
+a.lkql:3:3:3:3 Int
+a.lkql:3:3:3:3 String
+a.lkql:4:4:4:4 Int
+a.lkql:4:4:4:4 Error
+b.lkql:5:5:5:5 List[Int]
+b.lkql:5:5:5:5 List[Int]
+b.lkql:6:6:6:6 List[Int]
+b.lkql:6:6:6:6 Stream[Int]
+b.lkql:7:7:7:7 Rec[Int,String]
+b.lkql:7:7:7:7 Rec[Any,Error]
+b.lkql:8:8:8:8 Pair[Int,String]
+b.lkql:8:8:8:8 Pair[Any, Error]
+c.lkql:0:0:0:0 CallExpr
+c.lkql:0:0:0:0 AdaNode
+c.lkql:1:1:1:1 CallExpr
+c.lkql:1:1:1:1 BinOp
+d.lkql:0:0:0:0 Pair[Int,Rec[String,Bool]]
+d.lkql:1:1:1:1 Pair[Int,Rec[Pair[String,Bool],AdaNode]]
+d.lkql:2:2:2:2 Pair[Rec[Int,String],Pair[Bool,AdaNode]]
+d.lkql:3:3:3:3 Pair[Rec[Int,Pair[String,Bool]],AdaNode]

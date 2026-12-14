@@ -4,6 +4,7 @@ from e3.testsuite.result import FailureReason
 from e3.testsuite.driver.classic import TestAbortWithFailure
 from drivers.base_driver import BaseDriver
 from e3.fs import find
+from pathlib import Path
 
 
 class InterpreterDriver(BaseDriver):
@@ -24,6 +25,8 @@ class InterpreterDriver(BaseDriver):
             False).
         - typecheck: Whether to perform the typechecking pass on the given
             script (default is False).
+        - observe_types: Whether to observe the types on the given script
+            (default is False).
     """
 
     perf_supported = True
@@ -38,6 +41,7 @@ class InterpreterDriver(BaseDriver):
         args = [*self.base_args(), "--script-path", script_path]
 
         typecheck = self.test_env.get("typecheck", False)
+        observe_types = self.test_env.get("observe_types", False)
         input_sources = self.test_env.get("input_sources", None)
         project = self.test_env.get("project", None)
 
@@ -45,6 +49,9 @@ class InterpreterDriver(BaseDriver):
             args += ["--typecheck-mode=STRICT"]
         else:
             args += ["--typecheck-mode=DISABLE"]
+
+        if observe_types:
+            args += ["--types-log=types.log"]
 
         if project:
             args += ["-P", project]
@@ -57,8 +64,12 @@ class InterpreterDriver(BaseDriver):
     def compute_failures(self):
         filename, baseline, is_regexp = self.baseline
 
+        types_log = ""
+        if self.test_env.get("observe_types", False):
+            types_log = Path(self.test_env["working_dir"], "types.log").read_text()
+
         # Normal test
-        result = self.compute_diff(filename, baseline, self.output.log)
+        result = self.compute_diff(filename, baseline, self.output.log + types_log)
 
         # If the test has to change no point in checking lkt_refactor
         if self.rewrite_baseline:

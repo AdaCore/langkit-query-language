@@ -1,0 +1,33 @@
+# lkql version: 2
+
+from libadalang import *
+
+# 0 arg
+
+fun rcvNone(arg : Any) : Bool = true
+
+# 1 arg
+
+fun rcvInt(arg : Any) : Bool = true
+val _ = rcvInt(1)
+
+fun rcvIntList(arg : Any) : Bool = true
+val _ = rcvIntList([1, 2, 3])
+
+# N args
+
+fun rcvInts(arg : Any) : Bool = true
+val _ = rcvInts(1)
+val _ = rcvInts(2)
+val _ = rcvInts(3)
+
+# Error args
+
+fun rcvError(arg : Any) : Bool = true
+val _ = rcvError(1)
+val _ = rcvError("")
+
+# Defaults args
+
+fun notObservable(x : Any = 1) : Bool = true
+val _ = notObservable()

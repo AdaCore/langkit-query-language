@@ -7,6 +7,7 @@ package com.adacore.lkql_jit.driver.refactorings;
 
 import static com.adacore.liblkqllang.Liblkqllang.Token.textRange;
 
+import com.adacore.langkit_support.LangkitSupport;
 import com.adacore.liblkqllang.Liblkqllang;
 import com.adacore.liblkqllang.Liblkqllang.TokenKind;
 import com.adacore.lkql_jit.Constants;
@@ -19,7 +20,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-public class LKQLToLkt implements TreeBasedRefactoring {
+public class LKQLToLkt implements Refactoring {
 
     /** Pointer to last-entered selector during rewriting. */
     private Liblkqllang.SelectorDecl currentSelector = Liblkqllang.SelectorDecl.NONE;
@@ -27,15 +28,19 @@ public class LKQLToLkt implements TreeBasedRefactoring {
     private DiagnosticCollector diags;
 
     @Override
-    public String apply(Liblkqllang.AnalysisUnit unit, DiagnosticCollector diags) {
-        this.diags = diags;
-        var root = unit.getRoot();
-        return (
-            "# lkql version: 2\n\n" +
-            textRange(unit.getFirstToken(), root.tokenStart().previous()) +
-            apply(root) +
-            textRange(root.tokenEnd().next(), unit.getLastToken())
-        );
+    public String apply(LangkitSupport.AnalysisUnit unit, DiagnosticCollector diags) {
+        if (unit instanceof Liblkqllang.AnalysisUnit lkqlUnit) {
+            this.diags = diags;
+            var root = lkqlUnit.getRoot();
+            return (
+                "# lkql version: 2\n\n" +
+                textRange(lkqlUnit.getFirstToken(), root.tokenStart().previous()) +
+                apply(root) +
+                textRange(root.tokenEnd().next(), lkqlUnit.getLastToken())
+            );
+        } else {
+            throw new AssertionError();
+        }
     }
 
     public String apply(Liblkqllang.LkqlNode root) {
@@ -122,7 +127,7 @@ public class LKQLToLkt implements TreeBasedRefactoring {
      *
      */
     private String getAllComments(Liblkqllang.LkqlNode node) {
-        return Refactoring.streamFrom(node.tokenStart())
+        return Stream.iterate(node.tokenStart(), t -> !t.isNone(), t1 -> t1.next())
             .takeWhile(tok -> tok.tokenIndex < node.tokenEnd().tokenIndex)
             .filter(tok -> tok.isTrivia() && !tok.getText().isBlank())
             .map(tok -> tok.getText() + "\n")

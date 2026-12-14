@@ -1,4 +1,5 @@
 from drivers.base_driver import BaseDriver
+from pathlib import Path
 
 
 class RefactorDriver(BaseDriver):
@@ -18,12 +19,26 @@ class RefactorDriver(BaseDriver):
     flag_checking_supported = False
 
     def run(self) -> None:
+
+        wd = Path(self.test_env["working_dir"])
+        types_log_path = wd / "types.log"
+        input_path = wd / "input.lkql"
+
+        if types_log_path.exists():
+            types_log_path.write_text(
+                types_log_path.read_text().replace(
+                    "<working-dir>/input.lkql", str(input_path.absolute())
+                )
+            )
+
         self.check_run(
             [
                 *self.command_base,
                 "refactor",
                 "--refactoring",
                 self.test_env["refactoring"],
+                "--types-log",
+                "types.log",
                 "input.lkql",
             ]
         )

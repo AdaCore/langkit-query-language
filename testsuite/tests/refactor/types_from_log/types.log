@@ -1,0 +1,4 @@
+<working-dir>/input.lkql:3:14:3:16 Stream[Bar]
+<working-dir>/input.lkql:3:24:3:26 List[Baz]
+<working-dir>/input.lkql:3:30:3:32 Foo
+<working-dir>/input.lkql:7:12:7:14 Qux
